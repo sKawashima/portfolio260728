@@ -35,14 +35,8 @@ const { title, description = 'sKawashima Portfolio' } = Astro.props
     <meta property="og:site_name" content="sKawashima Portfolio" />
     <meta property="og:image" content={new URL('/ogp.png', Astro.site)} />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="color-scheme" content="dark" />
     <title>{title}</title>
-    <script is:inline>
-      // FOUC回避のため、head内でテーマを確定させる
-      const saved = localStorage.getItem('theme')
-      if (saved === 'light' || saved === 'dark') {
-        document.documentElement.dataset.theme = saved
-      }
-    </script>
   </head>
   <body>
     <main>

@@ -1,27 +1,29 @@
 /*
- * Design tokens — 案A "Violet Evolution"
+ * Design tokens — 案A "Violet Evolution"(ダークモードのみ)
  * フラット構成・グラデーション不使用。色は必ずこのトークン経由で参照する。
  */
 :root {
+  color-scheme: dark;
+
   /* ground */
-  --color-bg: #fdfcfe;
-  --color-bg-section: #f6f2fa;
-  --color-card: #ffffff;
-  --color-border: #e8ddf2;
+  --color-bg: #150b1d;
+  --color-bg-section: #1d1226;
+  --color-card: #271733;
+  --color-border: #3c2750;
 
   /* text */
-  --color-text: #2b1140;
-  --color-text-sub: #6d6480;
+  --color-text: #f4edfa;
+  --color-text-sub: #a291b8;
 
   /* accent */
-  --color-accent: #8f4eb4;
-  --color-accent-strong: #4e1a68;
+  --color-accent: #c9a1e6;
+  --color-accent-strong: #d9bdf0;
 
   /* ui */
-  --color-chip-bg: #efe4f7;
-  --color-chip-text: #6b3b82;
-  --color-code-bg: #f0eaf6;
-  --color-code-text: #6b3b82;
+  --color-chip-bg: #3c2750;
+  --color-chip-text: #d9bdf0;
+  --color-code-bg: #2b1a3a;
+  --color-code-text: #d9bdf0;
 
   /* layout */
   --width-site: 1400px; /* ワイド系コンテナ(ヘッダー・一覧・トップ) */
@@ -35,105 +37,4 @@
   --font-display-thin: "Texta-Thin", var(--font-body);
   --font-display-heavy: "Texta-Heavy", var(--font-body);
   --font-mono: ui-monospace, sfmono-regular, menlo, consolas, monospace;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --color-bg: #150b1d;
-    --color-bg-section: #1d1226;
-    --color-card: #271733;
-    --color-border: #3c2750;
-
-    --color-text: #f4edfa;
-    --color-text-sub: #a291b8;
-
-    --color-accent: #c9a1e6;
-    --color-accent-strong: #d9bdf0;
-
-    --color-chip-bg: #3c2750;
-    --color-chip-text: #d9bdf0;
-    --color-code-bg: #2b1a3a;
-    --color-code-text: #d9bdf0;
-  }
-}
-
-:root[data-theme="light"] {
-  --color-bg: #fdfcfe;
-  --color-bg-section: #f6f2fa;
-  --color-card: #ffffff;
-  --color-border: #e8ddf2;
-
-  --color-text: #2b1140;
-  --color-text-sub: #6d6480;
-
-  --color-accent: #8f4eb4;
-  --color-accent-strong: #4e1a68;
-
-  --color-chip-bg: #efe4f7;
-  --color-chip-text: #6b3b82;
-  --color-code-bg: #f0eaf6;
-  --color-code-text: #6b3b82;
-}
-
-:root[data-theme="dark"] {
-  --color-bg: #150b1d;
-  --color-bg-section: #1d1226;
-  --color-card: #271733;
-  --color-border: #3c2750;
-
-  --color-text: #f4edfa;
-  --color-text-sub: #a291b8;
-
-  --color-accent: #c9a1e6;
-  --color-accent-strong: #d9bdf0;
-
-  --color-chip-bg: #3c2750;
-  --color-chip-text: #d9bdf0;
-  --color-code-bg: #2b1a3a;
-  --color-code-text: #d9bdf0;
-}
-
-/*
- * Shiki デュアルテーマの切り替え。
- * defaultColor: false によりインラインスタイルは CSS 変数のみになるので、
- * ライト/ダークどちらも下記の CSS で色を当てる。
- * 背景色は pre(.astro-code)だけに指定する。span にも指定すると
- * --shiki-*-bg が継承されてトークンごとに背景が塗られてしまう。
- */
-.astro-code {
-  background-color: var(--shiki-light-bg);
-}
-
-.astro-code,
-.astro-code span {
-  color: var(--shiki-light);
-  font-style: var(--shiki-light-font-style, normal);
-  font-weight: var(--shiki-light-font-weight, normal);
-  text-decoration: var(--shiki-light-text-decoration, none);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .astro-code {
-    background-color: var(--shiki-dark-bg);
-  }
-
-  :root:not([data-theme="light"]) .astro-code,
-  :root:not([data-theme="light"]) .astro-code span {
-    color: var(--shiki-dark);
-    font-style: var(--shiki-dark-font-style, normal);
-    font-weight: var(--shiki-dark-font-weight, normal);
-    text-decoration: var(--shiki-dark-text-decoration, none);
-  }
-}
-
-:root[data-theme="dark"] .astro-code {
-  background-color: var(--shiki-dark-bg);
-}
-
-:root[data-theme="dark"] .astro-code,
-:root[data-theme="dark"] .astro-code span {
-  color: var(--shiki-dark);
-  font-style: var(--shiki-dark-font-style, normal);
-  font-weight: var(--shiki-dark-font-weight, normal);
-  text-decoration: var(--shiki-dark-text-decoration, none);
 }
