@@ -1,18 +1,11 @@
----
-import ThemeToggle from './ThemeToggle.astro'
----
-
 <header>
   <a class="brand" href="/">
     <span class="name">sKawashima</span>
   </a>
-  <div class="right">
-    <nav>
-      <a href="/works/">Works</a>
-      <a href="/blog/">Blog</a>
-    </nav>
-    <ThemeToggle />
-  </div>
+  <nav>
+    <a href="/works/">Works</a>
+    <a href="/blog/">Blog</a>
+  </nav>
 </header>
 
 <style>
@@ -41,12 +34,6 @@ import ThemeToggle from './ThemeToggle.astro'
     font-size: 16px;
     font-weight: 400;
     letter-spacing: 0.04em;
-  }
-
-  .right {
-    display: flex;
-    align-items: center;
-    gap: 20px;
   }
 
   nav {

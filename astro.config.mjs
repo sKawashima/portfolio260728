@@ -21,13 +21,8 @@ export default defineConfig({
   markdown: {
     remarkPlugins: [remarkCodeTitle, remarkLinkCard],
     shikiConfig: {
-      themes: {
-        light: 'github-light',
-        dark: 'github-dark',
-      },
-      // インラインスタイルで色を焼き込まず --shiki-light / --shiki-dark のみ出力させ、
-      // 配色は tokens.css 側の CSS だけで切り替える(!important 合戦を避けるため)
-      defaultColor: false,
+      // サイトはダークモードのみのため単一テーマで色をインラインに焼き込む
+      theme: 'github-dark',
     },
   },
 })
