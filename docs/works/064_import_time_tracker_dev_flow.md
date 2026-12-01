@@ -31,6 +31,19 @@ time-tracker(Kizami)の CLAUDE.md の「進め方」と `.claude/skills/` を、
 - リポジトリの設定でマージ時にリモートのブランチが消える(`deleteBranchOnMerge: true`)ので、review-pr の 7 の説明をそれに合わせた
 - 「コミット・ブランチ作成はユーザーから明示的に指示された場合のみ」をやめ、time-tracker と同じく、実装が終わって検証コマンドが通ったら確認なしで create-pr でコミットして PR を出すようにした(ユーザーの判断)。ブランチは進め方に従って切る。review-pr の中のコミット・push・マージも確認なしで行ってよい。main への直コミット禁止は残した。create-pr の description からも「ユーザーの指示がある場合にのみ」を外した
 
+## レビュー(review-pr)で直したこと
+
+- cleanup-worktrees: `.worktrees/<名前>` に直接置いた worktree の中のフォルダを残骸として消しうるのを直した(登録済みの worktree の中は見ない)
+- cleanup-worktrees: 同じ名前で切り直したブランチを、昔のマージ済みの PR で「マージ済み」と判定しないよう、PR の head がブランチの先頭と同じものだけを見るようにした
+- cleanup-worktrees: `git worktree remove` が ignore された `.env` を黙って消すので、直下に `.env` / `.env.*` がある worktree は残すようにした
+- cleanup-worktrees: `origin/main` に含まれるブランチの判定で、常に真になる `rev-list` の条件(使われていないコード)を消した
+- sync-main / cleanup-worktrees: メインの checkout のパスを awk の `$2` で取っていて空白で切れるのを、`substr($0, 10)` にした
+- sync-main: `pnpm install` が失敗したときに `node_modules` を消すのをやめ、印のファイルで次の実行にやり直すようにした
+- `.gitignore` に `.worktrees/` を足した(このマシンでは `.git/info/exclude` で ignore されていただけで、ほかの clone ではメインの checkout が汚れて sync-main が止まる)
+- review-pr: 指摘への対応で作業ログの内容が変わるなら同じ push で直す手順を足した
+- CLAUDE.md の「コマンドは 1 つずつ」に、スキルに書かれた待ち合わせのスクリプトは例外とする一文を足した
+- 直さなかった: 「CodeRabbit をアプリごと止めれば特別扱いが要らない」という指摘。アプリのアンインストールはリポジトリの外の設定でユーザーの判断なので、この PR では time-tracker と同じく無視する形のままにした
+
 ## 次のステップ
 
 - 次の PR で review-pr を実際に流して、CI の待ちとデプロイの確認が想定どおり動くか確かめる

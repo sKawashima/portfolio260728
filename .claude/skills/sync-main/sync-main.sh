@@ -2,7 +2,8 @@
 # マージ後にメインの checkout (main) を origin/main に追従させる。使い方は SKILL.md
 set -euo pipefail
 
-main=$(git worktree list --porcelain | awk 'NR == 1 { print $2 }')
+# パスに空白があっても切れないように、行の 10 文字目以降をそのまま取る
+main=$(git worktree list --porcelain | awk 'NR == 1 { print substr($0, 10) }')
 cd "$main"
 echo "main checkout: $main"
 
@@ -30,14 +31,17 @@ fi
 
 changed=$(git diff --name-only "$before" "$after")
 
-if [ ! -d node_modules ] || grep -qx "pnpm-lock.yaml" <<<"$changed"; then
+# pnpm install が失敗した印。pull 済みだと次の実行では差分が出ないので、印でやり直しを判断する
+# (失敗しても node_modules は消さない。一時的なネットワークの失敗で、動いている dev サーバーなどを壊さないため)
+install_pending="$(git rev-parse --git-common-dir)/sync-main-install-pending"
+if [ ! -d node_modules ] || [ -e "$install_pending" ] || grep -qx "pnpm-lock.yaml" <<<"$changed"; then
 	echo "running: pnpm install --frozen-lockfile"
 	if ! pnpm install --frozen-lockfile; then
-		# 中途半端な node_modules を残すと、次の実行で「node_modules がある」と判断して install を飛ばしてしまう
-		rm -rf node_modules
-		echo "FAILED: pnpm install。node_modules を消したので、次の実行でやり直す"
+		touch "$install_pending"
+		echo "FAILED: pnpm install。次の実行でやり直す"
 		exit 1
 	fi
+	rm -f "$install_pending"
 else
 	echo "skip: pnpm install (pnpm-lock.yaml に変更なし)"
 fi

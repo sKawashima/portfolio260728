@@ -6,7 +6,8 @@ set -euo pipefail
 dry_run=false
 [ "${1:-}" = "--dry-run" ] && dry_run=true
 
-main=$(git worktree list --porcelain | awk 'NR == 1 { print $2 }')
+# パスに空白があっても切れないように、行の 10 文字目以降をそのまま取る
+main=$(git worktree list --porcelain | awk 'NR == 1 { print substr($0, 10) }')
 current=$(git rev-parse --show-toplevel)
 cd "$main"
 git fetch --prune --quiet origin
@@ -54,6 +55,12 @@ while IFS= read -r path; do
 		echo "keep: $label — detached HEAD"
 		continue
 	fi
+	# git worktree remove は ignore されたファイルを黙って消す。.env など手で置いたものがあれば残す
+	envs=$(find "$path" -maxdepth 1 \( -name .env -o -name '.env.*' \) ! -name .env.example -print 2>/dev/null)
+	if [ -n "$envs" ]; then
+		echo "keep: $label — ignore された .env がある: $(echo $envs | tr '\n' ' ')"
+		continue
+	fi
 	unpushed=$(git rev-list --count "$branch" --not --remotes)
 	if [ "$unpushed" != "0" ]; then
 		echo "keep: $label — push していないコミットが $unpushed 件ある"
@@ -61,15 +68,18 @@ while IFS= read -r path; do
 	fi
 
 	reason=""
+	tip=$(git rev-parse "$branch")
+	# 同じ名前のブランチを切り直したときに、昔のマージ済みの PR を拾わないよう、PR の head がこのブランチの先頭と同じものだけを見る
+	merged_pr=$(gh pr list --head "$branch" --state merged --json number,headRefOid --jq ".[] | select(.headRefOid == \"$tip\") | .number" 2>/dev/null || true)
 	if git merge-base --is-ancestor "$branch" origin/main; then
-		if [ "$(git rev-list --count "origin/main..$branch")" = "0" ] &&
-			[ -z "$(gh pr list --head "$branch" --state merged --json number --jq '.[].number' 2>/dev/null)" ]; then
-			reason="main から進んでいない (使っていない)"
+		# main に含まれている。PR が無ければ、切ってから進めていないか、直接 main に入ったもの (どちらも消してよい)
+		if [ -n "$merged_pr" ]; then
+			reason="main にマージ済み (#$merged_pr)"
 		else
-			reason="main にマージ済み"
+			reason="main に含まれている (使っていない、または直接 main に入った)"
 		fi
-	elif [ -n "$(gh pr list --head "$branch" --state merged --json number --jq '.[].number' 2>/dev/null)" ]; then
-		reason="PR がマージ済み"
+	elif [ -n "$merged_pr" ]; then
+		reason="PR がマージ済み (#$merged_pr)"
 	fi
 	if [ -z "$reason" ]; then
 		echo "keep: $label — マージされていない"
@@ -96,6 +106,11 @@ for dir in "$main"/.worktrees/*/*/ "$main"/.claude/worktrees/*/; do
 	[ -d "$dir" ] || continue
 	dir=${dir%/}
 	grep -qxF "$dir" <<<"$registered" && continue
+	# 登録済みの worktree の中のフォルダ (.worktrees/<名前> に直接置いた worktree の src など) は残骸ではない
+	# (メインの checkout はすべてのフォルダを含むので除く)
+	if awk -v d="$dir" -v m="$main" '$0 != m && index(d, $0 "/") == 1 { found = 1 } END { exit !found }' <<<"$registered"; then
+		continue
+	fi
 	# 登録済みの worktree を中に含むフォルダ (.claude/worktrees/docs/design-system の docs など) は残骸ではない。
 	# その中にある別の残骸は見ない (入れ子の置き方は想定していない。壊さないことだけ守る)
 	if awk -v d="$dir/" 'index($0, d) == 1 { found = 1 } END { exit !found }' <<<"$registered"; then

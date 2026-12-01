@@ -16,8 +16,8 @@ bash .claude/skills/cleanup-worktrees/cleanup-worktrees.sh
 
 `git worktree list` に登録された worktree(メインの checkout を除く)のうち、ブランチが次のどちらかのもの:
 
-- **マージ済み** — `origin/main` に含まれている、または GitHub の PR がマージ済み(squash でも拾う)
-- **使っていない** — `origin/main` から 1 コミットも進んでいない
+- **マージ済み** — `origin/main` に含まれている、または GitHub の PR がマージ済み(squash でも拾う)。PR は head がこのブランチの先頭と同じものだけを見る(同じ名前で切り直したブランチを、昔のマージ済みの PR で消さないため)
+- **使っていない** — `origin/main` から 1 コミットも進んでいない(`origin/main` に含まれているものとして消える)
 
 `git worktree remove` で消し、ローカルのブランチも消す。`git worktree remove` が失敗したもの(lock されているなど)は残して報告し、次へ進む。
 
@@ -26,6 +26,7 @@ bash .claude/skills/cleanup-worktrees/cleanup-worktrees.sh
 - このスキルを実行しているセッション自身の worktree
 - 中でプロセスが動いている(cwd がその中にある)。別の Claude セッションや dev サーバーが使っている
 - 未コミットの変更がある
+- 直下に ignore された `.env` / `.env.*` がある(`.env.example` は除く)。`git worktree remove` は ignore されたファイルを黙って消すため
 - どのリモートにも push していないコミットがある
 - detached HEAD
 
@@ -33,7 +34,7 @@ bash .claude/skills/cleanup-worktrees/cleanup-worktrees.sh
 
 `.worktrees/*/*` と `.claude/worktrees/*`(Claude Code が作る worktree の置き場所)にあるのに worktree として登録されていないフォルダ。消えた worktree の中で古いプロセス(`astro dev` など)が cwd を握ったまま動き続け、フォルダを作り直していることがある。
 
-中に `.git` があるフォルダ(3 段下まで)は手で置いた別のリポジトリかもしれないので消さずに報告する。登録済みの worktree を中に含むフォルダも触らない。それ以外は、中のプロセスを SIGTERM で止めてからフォルダを消す。10 秒待っても止まらないプロセスがあれば、そのフォルダは残して報告する(SIGKILL はしない)。
+中に `.git` があるフォルダ(3 段下まで)は手で置いた別のリポジトリかもしれないので消さずに報告する。登録済みの worktree を中に含むフォルダと、登録済みの worktree の中のフォルダ(`.worktrees/<名前>` に直接置いた worktree の `src` など)も触らない。それ以外は、中のプロセスを SIGTERM で止めてからフォルダを消す。10 秒待っても止まらないプロセスがあれば、そのフォルダは残して報告する(SIGKILL はしない)。
 
 ## 報告
 

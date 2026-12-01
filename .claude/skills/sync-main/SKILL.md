@@ -15,7 +15,7 @@ bash .claude/skills/sync-main/sync-main.sh
 
 1. メインの checkout が main 以外のブランチにいる、または未コミットの変更がある場合は**何もせずに止まる**(ユーザーの作業を壊さない)。切り替えや stash はしない
 2. `git pull --ff-only origin main`。fast-forward できなければ止まる
-3. 取り込んだ差分に `pnpm-lock.yaml` があれば(または `node_modules` が無ければ)`pnpm install --frozen-lockfile`。失敗したら `node_modules` を消して止まる(次の実行でやり直す)
+3. 取り込んだ差分に `pnpm-lock.yaml` があれば(または `node_modules` が無ければ)`pnpm install --frozen-lockfile`。失敗したら `.git/sync-main-install-pending` に印を残して止まり、次の実行では差分が無くてもやり直す(`node_modules` は消さない。一時的な失敗で動いている dev サーバーなどを壊さないため)
 
 本番へのデプロイは main への push で GitHub Actions(`.github/workflows/deploy.yml`)が行うので、このスキルでは触らない。
 
