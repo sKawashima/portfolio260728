@@ -1,0 +1,36 @@
+# 064: 開発フローのルールとスキルを time-tracker から輸入する
+
+Issue: なし(連番は最新の Issue / PR 番号 #63 の次)
+
+## 何をしたか
+
+time-tracker(Kizami)の CLAUDE.md の「進め方」と `.claude/skills/` を、このリポジトリ向けに直して取り込んだ。
+
+- 追加: `.claude/skills/review-pr/`、`.claude/skills/sync-main/`、`.claude/skills/cleanup-worktrees/`
+- 削除: `.claude/skills/handle-review/`、`.claude/skills/init-branch/`
+- 更新: `.claude/skills/create-pr/SKILL.md`(init-branch の記述と、`ScheduleWakeup` で handle-review を回す記述を消し、PR 作成後に review-pr を起動する形にした)
+- 更新: `CLAUDE.md`(「Issue Rule」を「進め方」にまとめ、ブランチ・worktree の扱い、マージ後の後片付け、仕様の確認、公式仕様での確認、docs の追従、UI 変更のスクリーンショット、検証コマンドを足した。「Commit & PR Rule」に review-pr の運用を足した)
+
+## 判断
+
+ユーザーに確認して、すべて time-tracker 側に寄せた。
+
+- **レビュー**: handle-review(CodeRabbit と CI の Claude Code Review を待ち、方針をユーザーに確認してから直す)をやめ、review-pr(手元で `/code-review` high → 自動で直して push、最大 5 回、条件がそろえばマージまで自動)にした
+- **ブランチ**: init-branch(main に checkout して pull)をやめ、worktree 前提のルールを CLAUDE.md に書いた
+- **後片付け**: sync-main と cleanup-worktrees を入れた
+
+このリポジトリに合わせて変えたところ:
+
+- `master` → `main`、`npm` → `pnpm`(`pnpm-lock.yaml`、`pnpm install --frozen-lockfile`)
+- DB のマイグレーションの扱い(sync-main の `db:migrate`、review-pr の衝突解消の `src/db/migrations/`)は、DB が無いので外した
+- 検証コマンドは CI と同じ `pnpm biome check --no-errors-on-unmatched --files-ignore-unknown=true src/` と `pnpm build`(typecheck・test は無い)
+- review-pr の CI の待ち方: 必ず出るチェックを time-tracker の `check` から、`.github/workflows/ci.yml` のジョブ名 `lint` と `build` に変えた。`gh pr checks 52` の実データで jq の絞り込みを確かめた
+- 手元の `/code-review` に置き換わるので、CI の Claude Code Review(`.github/workflows/claude-code-review.yml`)はユーザーの判断で消した。`pull_request` のワークフローは PR のブランチ側の定義で走るため、消す前に切ったブランチの PR ではまだ `claude-review` が出る。そのため review-pr で無視するチェックに、CodeRabbit に加えて `claude-review` を残した(待たないし指摘としても読まない)
+- `.github/workflows/claude.yml`(`@claude` のメンションで動くもの)はレビューとは別の用途なので残した
+- review-pr のマージ後のデプロイ確認を、Vercel のステータスから GitHub Actions の `Build & Deploy`(`deploy.yml`)の実行結果に変えた。`gh run list --workflow deploy.yml --commit <SHA>` で #52 のマージコミットが `success` を返すのを確かめた
+- リポジトリの設定でマージ時にリモートのブランチが消える(`deleteBranchOnMerge: true`)ので、review-pr の 7 の説明をそれに合わせた
+- 「コミット・ブランチ作成はユーザーから明示的に指示された場合のみ」をやめ、time-tracker と同じく、実装が終わって検証コマンドが通ったら確認なしで create-pr でコミットして PR を出すようにした(ユーザーの判断)。ブランチは進め方に従って切る。review-pr の中のコミット・push・マージも確認なしで行ってよい。main への直コミット禁止は残した。create-pr の description からも「ユーザーの指示がある場合にのみ」を外した
+
+## 次のステップ
+
+- 次の PR で review-pr を実際に流して、CI の待ちとデプロイの確認が想定どおり動くか確かめる
