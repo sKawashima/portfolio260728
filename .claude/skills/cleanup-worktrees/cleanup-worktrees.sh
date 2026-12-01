@@ -57,7 +57,12 @@ while IFS= read -r path; do
 		echo "keep: $label — 中でプロセスが動いている: $(echo $pids | tr '\n' ' ')"
 		continue
 	fi
-	if [ -n "$(git -C "$path" status --porcelain)" ]; then
+	# status が失敗した (index が壊れているなど) ときに、空の出力を「変更なし」と読まない
+	if ! st=$(git -C "$path" status --porcelain 2>/dev/null); then
+		echo "keep: $label — git status に失敗した"
+		continue
+	fi
+	if [ -n "$st" ]; then
 		echo "keep: $label — 未コミットの変更がある"
 		continue
 	fi
@@ -66,7 +71,7 @@ while IFS= read -r path; do
 		continue
 	fi
 	# git worktree remove は ignore されたファイルを黙って消す。.env など手で置いたものが (サブフォルダも含めて) あれば残す
-	envs=$(find "$path" \( -name node_modules -o -name .git \) -prune -o \( -name .env -o -name '.env.*' \) ! -name .env.example -print 2>/dev/null)
+	envs=$(find "$path" \( -name node_modules -o -name .git \) -prune -o \( -name .env -o -name '.env.*' \) ! -name .env.example -print 2>/dev/null || true) # 読めないフォルダがあっても set -e で止めない
 	if [ -n "$envs" ]; then
 		echo "keep: $label — ignore された .env がある: $(echo $envs | tr '\n' ' ')"
 		continue
@@ -74,15 +79,22 @@ while IFS= read -r path; do
 	ref="refs/heads/$branch" # ブランチ名がフォルダやタグと同じでも曖昧にならないように
 
 	reason=""
-	if git merge-base --is-ancestor "$ref" origin/main; then
-		# main に含まれている (マージコミットでマージ済み、切ってから進めていない、直接 main に入った のどれでも消してよい)
-		reason="main に含まれている"
-	else
-		# squash などで main に同じコミットが無い。マージ時にリモートのブランチが消えるので、push 済みかでは判断できない。
-		# 同じ名前のブランチを切り直したときに昔のマージ済みの PR を拾わないよう、PR の head がこのブランチの先頭と同じものだけを見る
-		tip=$(git rev-parse "$ref")
-		merged_pr=$(gh pr list --head "$branch" --state merged --json number,headRefOid --jq ".[] | select(.headRefOid == \"$tip\") | .number" 2>/dev/null || true)
-		[ -n "$merged_pr" ] && reason="PR がマージ済み (#$merged_pr)"
+	tip=$(git rev-parse "$ref")
+	# 同じ名前のブランチを切り直したときに昔のマージ済みの PR を拾わないよう、PR の head がこのブランチの先頭と同じものだけを見る。
+	# squash でマージするとリモートのブランチは消え main に同じコミットも無いので、push 済みかではなくこれで判断する
+	merged_pr=$(gh pr list --head "$branch" --state merged --json number,headRefOid --jq ".[] | select(.headRefOid == \"$tip\") | .number" 2>/dev/null || true)
+	if [ -n "$merged_pr" ]; then
+		reason="PR がマージ済み (#$merged_pr)"
+	elif git merge-base --is-ancestor "$ref" origin/main; then
+		# main に含まれているが、マージ済みの PR は無い (main から進んでいない、または直接 main に入った)。
+		# 別のセッションが作った直後の worktree (cwd が外にあるとプロセスの確認で守れない) を消さないよう、
+		# ブランチの最後の更新 (reflog) と worktree の作成 (.git ファイル) のどちらかが 24 時間以内なら残す
+		last=$(git log -g -1 --format=%ct "$ref" 2>/dev/null || echo 0)
+		if [ $(($(date +%s) - ${last:-0})) -lt 86400 ] || [ -n "$(find "$path/.git" -maxdepth 0 -mmin -1440 2>/dev/null || true)" ]; then
+			echo "keep: $label — main から進んでいないが、作ってから (最後の更新から) 24 時間たっていない"
+			continue
+		fi
+		reason="main から進んでいない (24 時間以上使っていない)"
 	fi
 	if [ -z "$reason" ]; then
 		unpushed=$(git rev-list --count "$ref" --not --remotes)

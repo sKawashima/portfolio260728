@@ -41,8 +41,10 @@ git rev-parse HEAD
 - PR が `CLOSED` なら、何もせずに報告して終わる。`MERGED` なら、前の実行がマージのあとで止まったのかもしれないので、7(マージの後)を流してから報告して終わる(7 はどの手順も、済んでいれば何もしない)
 - 今いるブランチが PR の `headRefName` でなければ止まる。PR のブランチの checkout(worktree)で実行し直す。main やほかのブランチに修正をコミットしない
 - 未コミットの変更があれば止まって報告する
-- ローカルの `HEAD` と PR の `headRefOid` が違うとき
-  - push した直後なら、GitHub 側の PR の head の更新が遅れているだけのことがある。下のスクリプトを **Bash の `run_in_background: true`** で起動して待つ(前面の `sleep` は使えない)。`MISMATCH` で終わったら止まって報告する
+- ローカルの `HEAD` と PR の `headRefOid` が違うときは、まず `git fetch origin <headRefName>` して、`git rev-list --count origin/<headRefName>..HEAD`(ローカルにだけあるコミット)と `git rev-list --count HEAD..origin/<headRefName>`(リモートにだけあるコミット)を数え、どれに当たるかを決める
+  - **ローカルにだけある**(前者が 0 でなく、後者が 0。コミットしてから push する前にセッションが切れたなど) → `git push origin HEAD:<headRefName>` してから 0 をやり直す
+  - **リモートにだけある**(前者が 0 で、後者が 0 でない。ほかから push された) → `git pull --ff-only origin <headRefName>` で取り込んでから 0 をやり直す(`--no-track` で切ったブランチには upstream が無いので、リモートとブランチを明示する)。取り込めなければ止まって報告する
+  - **どちらも 0**(手元とリモートのブランチは同じなのに、PR の head だけが違う。push した直後で GitHub 側の更新が遅れている) → 下のスクリプトを **Bash の `run_in_background: true`** で起動して待つ(前面の `sleep` は使えない)。`MISMATCH` で終わったら止まって報告する
 
     ```bash
     PR=<PR 番号> SHA=$(git rev-parse HEAD); deadline=$((SECONDS + 60))
@@ -53,8 +55,7 @@ git rev-parse HEAD
     echo "MATCH"
     ```
 
-  - ほかから push されていたら(ローカルに無いコミット)、`git pull --ff-only origin <headRefName>` で取り込んでから進む(`--no-track` で切ったブランチには upstream が無いので、リモートとブランチを明示する)。取り込めなければ止まって報告する
-  - push していないローカルのコミットがあるとき(`git fetch origin <headRefName>` のあと `git rev-list --count origin/<headRefName>..HEAD` が 0 でなく、`git rev-list --count HEAD..origin/<headRefName>` が 0。コミットしてから push する前にセッションが切れたなど)は、`git push origin HEAD:<headRefName>` してから 0 をやり直す
+  - **どちらも 0 でない**(分岐している) → 止まって報告する
 
 一致したコミットの SHA(`git rev-parse HEAD` の 40 文字そのまま)を「レビューするコミット」として控える。
 

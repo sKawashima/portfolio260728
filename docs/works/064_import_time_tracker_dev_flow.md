@@ -65,6 +65,16 @@ time-tracker(Kizami)の CLAUDE.md の「進め方」と `.claude/skills/` を、
 - review-pr: ほかからの push の取り込みを `git pull --ff-only origin <headRefName>` にした(`--no-track` で切ったブランチには upstream が無い)。push し忘れたローカルのコミットがあれば push してからやり直す手順を足した
 - 直さなかった: main から進んでいない worktree を「使っていない」として消すこと(time-tracker と同じく意図した挙動。中でプロセスが動いていれば残る)。review-pr の状態をスクリプトにする提案(2 回目と同じ理由)。CI 待ちのスクリプトの `jq` を `gh --jq` にする提案(`jq` は入っていて、チェックが無いときに `[]` に同じ絞り込みをかけるのに単独の `jq` を使っている)
 
+4 回目のレビューで直したこと:
+
+- cleanup-worktrees: main から進んでいない worktree を消すのは、ブランチの最後の更新(reflog)と worktree の作成(`.git` ファイル)のどちらも 24 時間より前のときだけにした(ユーザーの判断)。別のセッションが作った直後で、そのセッションの cwd が外にあるとプロセスの確認では守れないため。マージ済みの PR があるかを先に見るようにした。捨ての worktree で、作った直後は残り、古くすると消える(dry-run)のを確かめた
+- cleanup-worktrees: `find` と `git status` が失敗したときに、`set -e` で止まる・空の出力を「変更なし」と読むのを直した
+- `.gitignore` に `.claude/worktrees/` と `.claude/plans/` を足した(`plansDirectory` の計画のファイルや Claude Code の worktree で、メインの checkout が汚れて sync-main が止まるため)
+- create-pr: `git push -u origin HEAD` で push すると書いた(`--no-track` で切ったブランチには upstream が無い)。Issue なし作業の workid が作った PR の番号と違ったら直す手順を足した
+- review-pr: HEAD と PR の head が違うときに、先に fetch してローカル・リモートのどちらにだけコミットがあるかで場合分けするようにした
+- CLAUDE.md: スクリーンショットのコメントの 1 行目を `## Screenshot` にすると書いた(review-pr が人の指摘と見分けるため)
+- 直さなかった: review-pr の状態をスクリプトにする提案(2 回目と同じ理由)
+
 ## 次のステップ
 
 - 次の PR で review-pr を実際に流して、CI の待ちとデプロイの確認が想定どおり動くか確かめる
