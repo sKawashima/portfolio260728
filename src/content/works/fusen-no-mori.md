@@ -1,8 +1,9 @@
 ---
-title: "「ふうせんの森」特設ページ"
+title: "「ふうせんの森」特設Webページ"
 genres: [
-  { name: "Web", type: "web" },
-  { name: "提案", type: "proposal" }
+  { name: "デザイン", type: "design" },
+  { name: "開発", type: "development" },
+  { name: "企画・提案", type: "proposal" }
 ]
 activity: "課外活動"
 memberCount: "2人"
@@ -12,7 +13,6 @@ date: "2017年11月"
 sortDate: "2017-11-01"
 technologies: "XD / Pug,Sass / TypeScript / CANVAS / WordPress"
 thumbnail: "./images/baloon.png"
-link: "http://hakodate-miraiproject.jp/wp_test/baloon/"
 ---
 
 はこだてみらい館運営コンソーシアムより依頼を受けて制作。
