@@ -1,7 +1,9 @@
 ---
-title: "Macro Coacher"
+title: "Macro Coacher Webアプリ"
 genres: [
-  { name: "Web", type: "web" }
+  { name: "企画・提案", type: "proposal" },
+  { name: "デザイン", type: "design" },
+  { name: "開発", type: "development" }
 ]
 activity: "個人開発"
 memberCount: "1人"

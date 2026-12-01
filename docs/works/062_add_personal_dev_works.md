@@ -28,6 +28,7 @@
   - time-tracker（Kizami）は GitHub に deployments の記録がなく、Vercel プロジェクト `kizami` の作成日と最古の Production デプロイ（2026-11-17）を採用した
 - `date`（制作時期）と `sortDate` は初デプロイ日、`period`（制作期間）は開発開始〜継続開発中とした
 - lol-macro-coacher のタイトルはサイト上の表記に合わせて「Macro Coacher」とした
+- main で Works の表記ルールが変わっていた（f074662: タイトルは「名前＋媒体」、genres は担当タグ）ため、CI の build が落ちた。main を取り込み、タイトルを「〇〇 Webアプリ」、genres を「企画・提案 / デザイン / 開発」に合わせた
 - いずれもコントリビューターは本人のみ（bot 除く）のため活動人数は1人
 
 ## 次のステップ（任意）
