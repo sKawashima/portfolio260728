@@ -70,6 +70,16 @@ while IFS= read -r path; do
 		echo "keep: $label — detached HEAD"
 		continue
 	fi
+	# git worktree remove は中に置いた別の worktree (.claude/worktrees/<名前> など) ごと消すので、それがあれば残す
+	if awk -v p="$path/" 'index($0, p) == 1 { found = 1 } END { exit !found }' <<<"$registered"; then
+		echo "keep: $label — 中に別の worktree がある"
+		continue
+	fi
+	# 計画のファイル (.claude/plans。ignore している) も git worktree remove が黙って消すので、あれば残す
+	if [ -n "$(find "$path/.claude/plans" -type f -print -quit 2>/dev/null || true)" ]; then
+		echo "keep: $label — .claude/plans に計画のファイルがある"
+		continue
+	fi
 	# git worktree remove は ignore されたファイルを黙って消す。.env など手で置いたものが (サブフォルダも含めて) あれば残す
 	envs=$(find "$path" \( -name node_modules -o -name .git \) -prune -o \( -name .env -o -name '.env.*' \) ! -name .env.example -print 2>/dev/null || true) # 読めないフォルダがあっても set -e で止めない
 	if [ -n "$envs" ]; then
@@ -89,7 +99,8 @@ while IFS= read -r path; do
 		# main に含まれているが、マージ済みの PR は無い (main から進んでいない、または直接 main に入った)。
 		# 別のセッションが作った直後の worktree (cwd が外にあるとプロセスの確認で守れない) を消さないよう、
 		# ブランチの最後の更新 (reflog) と worktree の作成 (.git ファイル) のどちらかが 24 時間以内なら残す
-		last=$(git log -g -1 --format=%ct "$ref" 2>/dev/null || echo 0)
+		# %ct はコミットの日時で、古いコミットから切ったばかりのブランチを古いと見てしまう。reflog の記録の日時 (@{<unix 時刻>}) を取る
+		last=$(git log -g -1 --format=%gd --date=unix "$ref" 2>/dev/null | sed -n 's/.*@{\([0-9]*\)}$/\1/p' || true)
 		if [ $(($(date +%s) - ${last:-0})) -lt 86400 ] || [ -n "$(find "$path/.git" -maxdepth 0 -mmin -1440 2>/dev/null || true)" ]; then
 			echo "keep: $label — main から進んでいないが、作ってから (最後の更新から) 24 時間たっていない"
 			continue

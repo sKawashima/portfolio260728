@@ -75,6 +75,16 @@ time-tracker(Kizami)の CLAUDE.md の「進め方」と `.claude/skills/` を、
 - CLAUDE.md: スクリーンショットのコメントの 1 行目を `## Screenshot` にすると書いた(review-pr が人の指摘と見分けるため)
 - 直さなかった: review-pr の状態をスクリプトにする提案(2 回目と同じ理由)
 
+5 回目(最後)のレビューで直したこと:
+
+- cleanup-worktrees: 24 時間の判定に使うブランチの更新の日時を、コミットの日時(`%ct`)から reflog の記録の日時(`%gd --date=unix`)にした。古いコミットから切ったばかりのブランチを古いと見ていたため
+- cleanup-worktrees: 中に別の worktree(`.claude/worktrees/<名前>` など)がある worktree は残すようにした(`git worktree remove` がそれごと消すため)
+- cleanup-worktrees: `.claude/plans` に計画のファイルがある worktree は残すようにした(ignore したので `git worktree remove` が黙って消すため)
+- `.gitignore`: `.claude/worktrees/` と `.claude/plans/` を個別に書くのをやめ、`.claude/*` を ignore して `settings.json` と `skills/` だけを追跡するようにした(`scheduled_tasks.lock` など、Claude Code の状態のファイルでメインの checkout が汚れないように)。`settings.local.json` はグローバルの ignore で ignore されていて一度もコミットされていないので、この PR では変えない
+- 直さなかった: CI 待ちで `WIP` のチェックを待つこと(PR のタイトルに WIP がある間はマージしないためのチェックなので、待って TIMEOUT で止まるのが正しい)。回数の数え方をスクリプトや隠しマーカーにする提案(2 回目と同じ理由)。`lsof` と `git worktree list` を何度も呼ぶ効率の指摘(2 回目と同じ理由)
+
+レビューは 5 回で打ち切り(review-pr のとおり)。
+
 ## 次のステップ
 
 - 次の PR で review-pr を実際に流して、CI の待ちとデプロイの確認が想定どおり動くか確かめる

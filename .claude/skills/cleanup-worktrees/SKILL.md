@@ -17,7 +17,7 @@ bash .claude/skills/cleanup-worktrees/cleanup-worktrees.sh
 `git worktree list` に登録された worktree(メインの checkout を除く)のうち、ブランチが次のどちらかのもの:
 
 - **マージ済み** — `origin/main` に含まれている、または GitHub の PR がマージ済み(squash でも拾う。PR の head がブランチの先頭と同じもの)。PR は head がこのブランチの先頭と同じものだけを見る(同じ名前で切り直したブランチを、昔のマージ済みの PR で消さないため)
-- **使っていない** — マージ済みの PR は無いが `origin/main` に含まれている(1 コミットも進んでいない、または直接 main に入った)。ただし、ブランチの最後の更新(reflog)か worktree の作成(`.git` ファイル)が 24 時間以内なら残す。別のセッションが作った直後で、そのセッションの cwd が worktree の外にある(プロセスの確認で守れない)ものを消さないため
+- **使っていない** — マージ済みの PR は無いが `origin/main` に含まれている(1 コミットも進んでいない、または直接 main に入った)。ただし、ブランチの最後の更新(reflog の記録の日時。コミットの日時ではない)か worktree の作成(`.git` ファイル)が 24 時間以内なら残す。別のセッションが作った直後で、そのセッションの cwd が worktree の外にある(プロセスの確認で守れない)ものを消さないため
 
 `git worktree remove` で消し、ローカルのブランチも消す(`git branch -D` が失敗しても、報告して続ける)。フォルダがもう無い worktree は、`git worktree prune` で登録を消すだけで、ブランチは消さない(マージ済みかを確かめていないため。要るなら手で消す)。`git worktree remove` が失敗したもの(lock されているなど)は残して報告し、次へ進む。
 
@@ -26,6 +26,8 @@ bash .claude/skills/cleanup-worktrees/cleanup-worktrees.sh
 - このスキルを実行しているセッション自身の worktree
 - 中でプロセスが動いている(cwd がその中にある)。別の Claude セッションや dev サーバーが使っている
 - 未コミットの変更がある
+- 中に別の worktree(`.claude/worktrees/<名前>` など)がある。`git worktree remove` はそれごと消すため
+- `.claude/plans` に計画のファイルがある(ignore しているので、`git worktree remove` が黙って消すため)
 - 中に ignore された `.env` / `.env.*` がある(サブフォルダも見る。`node_modules` と `.git` の中、`.env.example` は除く)。`git worktree remove` は ignore されたファイルを黙って消すため
 - マージされていない(push していないコミットがあるものも、ここで残る。マージ済みの判定は、`origin/main` に含まれているか、マージ済みの PR の head がブランチの先頭と同じかで行うので、push していないコミットがあれば当たらない)
 - detached HEAD
