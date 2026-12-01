@@ -55,6 +55,16 @@ time-tracker(Kizami)の CLAUDE.md の「進め方」と `.claude/skills/` を、
 - create-pr: main にいるときはメインの checkout でブランチを切らず、CLAUDE.md のとおり worktree を切ると直した
 - 直さなかった: `lsof` を何度も呼ぶ・`git worktree list` と `gh pr list` を worktree ごとに呼ぶ効率の指摘(worktree は数個で、実行は手動・マージ後に 1 回なので効かない)。review-pr の回数の数え方などをスクリプトにする提案(time-tracker と同じ文章のルールのまま。必要になったら別の PR で)
 
+3 回目のレビューで直したこと:
+
+- CLAUDE.md: Issue なし作業の workid を「その作業の PR 番号(最新の Issue / PR 番号の次)」にした。旧 create-pr にあった、PR 番号と被らない番号を使う決まりが抜けていたため
+- cleanup-worktrees: `lsof` の返すパスと比べる前に、フォルダのシンボリックリンクを解決するようにした
+- cleanup-worktrees: `git branch -D` が失敗しても、報告して残りの処理を続けるようにした
+- cleanup-worktrees: `.env` の確認をサブフォルダまで広げた(`node_modules` と `.git` の中は見ない)
+- cleanup-worktrees: フォルダが無い worktree は登録を消すだけでブランチは残すことを SKILL.md に書いた
+- review-pr: ほかからの push の取り込みを `git pull --ff-only origin <headRefName>` にした(`--no-track` で切ったブランチには upstream が無い)。push し忘れたローカルのコミットがあれば push してからやり直す手順を足した
+- 直さなかった: main から進んでいない worktree を「使っていない」として消すこと(time-tracker と同じく意図した挙動。中でプロセスが動いていれば残る)。review-pr の状態をスクリプトにする提案(2 回目と同じ理由)。CI 待ちのスクリプトの `jq` を `gh --jq` にする提案(`jq` は入っていて、チェックが無いときに `[]` に同じ絞り込みをかけるのに単独の `jq` を使っている)
+
 ## 次のステップ
 
 - 次の PR で review-pr を実際に流して、CI の待ちとデプロイの確認が想定どおり動くか確かめる

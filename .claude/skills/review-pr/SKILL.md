@@ -53,7 +53,8 @@ git rev-parse HEAD
     echo "MATCH"
     ```
 
-  - ほかから push されていたら(ローカルに無いコミット)、`git pull --ff-only` で取り込んでから進む。取り込めなければ止まって報告する
+  - ほかから push されていたら(ローカルに無いコミット)、`git pull --ff-only origin <headRefName>` で取り込んでから進む(`--no-track` で切ったブランチには upstream が無いので、リモートとブランチを明示する)。取り込めなければ止まって報告する
+  - push していないローカルのコミットがあるとき(`git fetch origin <headRefName>` のあと `git rev-list --count origin/<headRefName>..HEAD` が 0 でなく、`git rev-list --count HEAD..origin/<headRefName>` が 0。コミットしてから push する前にセッションが切れたなど)は、`git push origin HEAD:<headRefName>` してから 0 をやり直す
 
 一致したコミットの SHA(`git rev-parse HEAD` の 40 文字そのまま)を「レビューするコミット」として控える。
 

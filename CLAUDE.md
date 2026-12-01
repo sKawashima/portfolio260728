@@ -8,7 +8,7 @@
 **作業が完了したら必ず `docs/works/` に作業ログを残すこと。**
 
 - ファイル名: `{workid}_{作業名}.md`
-- workid: 対応するIssue番号を3桁ゼロ埋めで使う (例: Issue #1 → `001`、Issue #61 → `061`)。Issueなし作業は既存ファイルと被らない連番を使う
+- workid: 対応するIssue番号を3桁ゼロ埋めで使う (例: Issue #1 → `001`、Issue #61 → `061`)。Issueなし作業は、その作業の PR 番号を使う(PR を出す前に作るので、`gh api repos/{owner}/{repo}/issues -X GET -f state=all -f per_page=1 --jq '.[0].number'` で最新の Issue / PR 番号を見て、その次の番号にする。既存ファイルや Issue の番号と被らないようにするため)
 - 作業名: スネークケースで簡潔に (例: `spike_lcu_connection`)
 - 内容: 何をしたか・判断・課題（任意）・次のステップ（任意）
 

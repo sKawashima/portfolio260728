@@ -20,8 +20,11 @@ git fetch --prune --quiet origin
 
 # cwd が dir の中にあるプロセスの PID (dir 自身を含む)
 pids_in() {
+	# lsof はシンボリックリンクを解決したパスを返すので、比べる側も解決しておく
+	local dir
+	dir=$(cd "$1" 2>/dev/null && pwd -P) || dir=$1
 	# lsof は一部のプロセスを読めないだけで 0 以外を返すことがあるので、終了コードでは止めない
-	{ lsof -a -d cwd -F pn 2>/dev/null || true; } | awk -v dir="$1" '
+	{ lsof -a -d cwd -F pn 2>/dev/null || true; } | awk -v dir="$dir" '
 		/^p/ { pid = substr($0, 2) }
 		/^n/ { path = substr($0, 2); if (path == dir || index(path, dir "/") == 1) print pid }
 	' | sort -u
@@ -62,8 +65,8 @@ while IFS= read -r path; do
 		echo "keep: $label — detached HEAD"
 		continue
 	fi
-	# git worktree remove は ignore されたファイルを黙って消す。.env など手で置いたものがあれば残す
-	envs=$(find "$path" -maxdepth 1 \( -name .env -o -name '.env.*' \) ! -name .env.example -print 2>/dev/null)
+	# git worktree remove は ignore されたファイルを黙って消す。.env など手で置いたものが (サブフォルダも含めて) あれば残す
+	envs=$(find "$path" \( -name node_modules -o -name .git \) -prune -o \( -name .env -o -name '.env.*' \) ! -name .env.example -print 2>/dev/null)
 	if [ -n "$envs" ]; then
 		echo "keep: $label — ignore された .env がある: $(echo $envs | tr '\n' ' ')"
 		continue
@@ -97,7 +100,8 @@ while IFS= read -r path; do
 		continue
 	fi
 	echo "remove: $label — $reason"
-	run git branch -D "$branch"
+	# ほかで checkout されている、ref が lock されているなどで消せなくても、残りの処理は続ける
+	run git branch -D "$branch" || echo "keep: ブランチ $branch — git branch -D に失敗した"
 done <<<"$registered"
 run git worktree prune
 
@@ -123,7 +127,8 @@ for dir in "$main"/.worktrees/*/*/ "$main"/.claude/worktrees/*/; do
 	fi
 	found=true
 	# このスクリプトを呼んだセッション自身がこのフォルダの中にいるなら、止めない・消さない
-	if [ "$invoked_from" = "$dir" ] || [ "${invoked_from#"$dir"/}" != "$invoked_from" ]; then
+	real_dir=$(cd "$dir" && pwd -P)
+	if [ "$invoked_from" = "$real_dir" ] || [ "${invoked_from#"$real_dir"/}" != "$invoked_from" ]; then
 		echo "keep: $dir — 未登録だが、このスクリプトを呼んだセッションがこの中にいる"
 		continue
 	fi
