@@ -3,7 +3,7 @@ name: create-pr
 description: 作業ブランチの変更を適切にcommit・pushし、ghコマンドでPRを作成する。作成後は review-pr スキルでレビューからマージまで進める。実装が終わり、検証コマンド（biome check と build）が通ったら確認なしで使う。ユーザーに「PRを作って」「PR出して」と言われたときにも使う。
 ---
 
-今いる作業ブランチで進める（ブランチの扱いは CLAUDE.md の「進め方」に従う。main にいるときは先にブランチを切る）
+今いる作業ブランチで進める（ブランチの扱いは CLAUDE.md の「進め方」に従う。main にいるときは、メインの checkout でブランチを切らず、「進め方」のとおり worktree を切ってそこで進める）
 適切なグループごとに commit する
 commit message は冒頭にその変更に合うemojiを入れて英語で作る
 gh コマンドでPRを作成する

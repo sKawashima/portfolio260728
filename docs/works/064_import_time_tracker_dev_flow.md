@@ -44,6 +44,17 @@ time-tracker(Kizami)の CLAUDE.md の「進め方」と `.claude/skills/` を、
 - CLAUDE.md の「コマンドは 1 つずつ」に、スキルに書かれた待ち合わせのスクリプトは例外とする一文を足した
 - 直さなかった: 「CodeRabbit をアプリごと止めれば特別扱いが要らない」という指摘。アプリのアンインストールはリポジトリの外の設定でユーザーの判断なので、この PR では time-tracker と同じく無視する形のままにした
 
+2 回目のレビューで直したこと:
+
+- cleanup-worktrees: squash でマージしたブランチは、マージ時にリモートのブランチが消えるので「push していないコミットがある」で必ず残っていた。マージ済みの判定(`origin/main` に含まれるか、head が同じマージ済みの PR があるか)を先にし、push していないかはマージされていないときの説明に回した
+- cleanup-worktrees: ブランチ名を `refs/heads/<名前>` で渡すようにした(フォルダやタグと同じ名前で `set -e` のまま止まるのを防ぐ)
+- cleanup-worktrees: このスクリプトを呼んだセッションが残骸のフォルダの中にいるときは、そのフォルダのプロセスを止めない・消さない
+- cleanup-worktrees: `lsof` が 0 以外を返しても止まらないようにし、`lsof` が無ければ最初に止まるようにした
+- review-pr: 本文が空のレビューを飛ばすのを `COMMENTED` だけにした(インラインのコメントだけの Changes requested を見落としてマージしないため)
+- review-pr: 100 件を超えたかの判定を、bot を除く前の件数で行うようにした
+- create-pr: main にいるときはメインの checkout でブランチを切らず、CLAUDE.md のとおり worktree を切ると直した
+- 直さなかった: `lsof` を何度も呼ぶ・`git worktree list` と `gh pr list` を worktree ごとに呼ぶ効率の指摘(worktree は数個で、実行は手動・マージ後に 1 回なので効かない)。review-pr の回数の数え方などをスクリプトにする提案(time-tracker と同じ文章のルールのまま。必要になったら別の PR で)
+
 ## 次のステップ
 
 - 次の PR で review-pr を実際に流して、CI の待ちとデプロイの確認が想定どおり動くか確かめる

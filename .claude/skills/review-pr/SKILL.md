@@ -207,14 +207,14 @@ done
 人が付けたコメント・レビュー・未解決のスレッドを見る。コメントとレビューは時刻の順に並べ、このスキルの記録との前後がわかるようにする:
 
 ```bash
-gh api graphql -f query='query($o:String!,$r:String!,$n:Int!){repository(owner:$o,name:$r){pullRequest(number:$n){comments(last:100){nodes{author{__typename login} createdAt body}} reviews(last:100){nodes{author{__typename login} submittedAt state body}}}}}' -f o=<owner> -f r=<repo> -F n=<PR 番号> --jq '.data.repository.pullRequest | [(.comments.nodes[] | {at: .createdAt, kind: "comment", type: .author.__typename, author: .author.login, state: null, body}), (.reviews.nodes[] | {at: .submittedAt, kind: "review", type: .author.__typename, author: .author.login, state, body})] | map(select(.type != "Bot")) | sort_by(.at)'
+gh api graphql -f query='query($o:String!,$r:String!,$n:Int!){repository(owner:$o,name:$r){pullRequest(number:$n){comments(last:100){nodes{author{__typename login} createdAt body}} reviews(last:100){nodes{author{__typename login} submittedAt state body}}}}}' -f o=<owner> -f r=<repo> -F n=<PR 番号> --jq '.data.repository.pullRequest | {comments_total: (.comments.nodes | length), reviews_total: (.reviews.nodes | length), items: ([(.comments.nodes[] | {at: .createdAt, kind: "comment", type: .author.__typename, author: .author.login, state: null, body}), (.reviews.nodes[] | {at: .submittedAt, kind: "review", type: .author.__typename, author: .author.login, state, body})] | map(select(.type != "Bot")) | sort_by(.at))}'
 gh api graphql -f query='query($o:String!,$r:String!,$n:Int!,$after:String){repository(owner:$o,name:$r){pullRequest(number:$n){reviewThreads(first:100,after:$after){pageInfo{hasNextPage endCursor} nodes{id isResolved comments(first:100){pageInfo{hasNextPage} nodes{databaseId author{__typename login} path line body}}}}}}}' -f o=<owner> -f r=<repo> -F n=<PR 番号>
 ```
 
-- コメント・レビューのうち、先頭が `## /code-review (high`・`## review-pr: 返答`・`## review-pr: 衝突の解消`・`## Screenshot` のものは、このスキルが投稿したものなので飛ばす。本文が空のレビュー(スレッドへの返信で作られる)も飛ばす
+- コメント・レビューのうち、先頭が `## /code-review (high`・`## review-pr: 返答`・`## review-pr: 衝突の解消`・`## Screenshot` のものは、このスキルが投稿したものなので飛ばす。本文が空で `state` が `COMMENTED` のレビュー(スレッドへの返信で作られる)も飛ばす。本文が空でも `CHANGES_REQUESTED` / `APPROVED` のレビューは飛ばさない(下の Changes requested の判定に使う。インラインのコメントだけを付けた Changes requested は本文が空になる)
 - 残ったものが人の指摘。それより後の時刻の `## review-pr: 返答` で、その指摘への対応を書いていれば対応済み。ただし、その指摘への最新の返答が `未決` なら未対応のまま(ユーザーの判断待ち)
 - スレッドは、bot 以外(`author.__typename` が `Bot` でない)のコメントが 1 つでも入っていれば人のスレッドとして読む(CodeRabbit が開いたスレッドに人が返信している場合も含む)。bot のコメントしか無いスレッドだけを飛ばす。対応済みかは resolve 済みかどうかで判断する
-- コメント・レビューが 100 件を超える PR では古いものが取れない。超えていたら(`comments` か `reviews` が 100 件ちょうど返ったら)止めてユーザーに報告する
+- コメント・レビューが 100 件を超える PR では古いものが取れない。超えていたら(bot を除く前の件数 `comments_total` か `reviews_total` が 100 なら)止めてユーザーに報告する
 - `reviewThreads` の `hasNextPage` が true なら、`-f after=<endCursor>` を付けて続きを取る。全部見るまで「未解決のスレッドは無い」と判断しない
 - 1 つのスレッドのコメントが 100 件を超える(`comments.pageInfo.hasNextPage` が true)ときは、取りこぼしがあるので止めてユーザーに報告する
 

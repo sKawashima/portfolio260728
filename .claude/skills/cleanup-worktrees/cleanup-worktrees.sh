@@ -9,12 +9,19 @@ dry_run=false
 # パスに空白があっても切れないように、行の 10 文字目以降をそのまま取る
 main=$(git worktree list --porcelain | awk 'NR == 1 { print substr($0, 10) }')
 current=$(git rev-parse --show-toplevel)
+# 呼び出したセッションの cwd。残骸のフォルダの中から呼ばれた場合に、自分を止めないために使う
+invoked_from=$(pwd -P)
 cd "$main"
+if ! command -v lsof >/dev/null; then
+	echo "STOP: lsof が無い。worktree の中で動いているプロセスを確かめられないので、何もしない"
+	exit 1
+fi
 git fetch --prune --quiet origin
 
 # cwd が dir の中にあるプロセスの PID (dir 自身を含む)
 pids_in() {
-	lsof -a -d cwd -F pn 2>/dev/null | awk -v dir="$1" '
+	# lsof は一部のプロセスを読めないだけで 0 以外を返すことがあるので、終了コードでは止めない
+	{ lsof -a -d cwd -F pn 2>/dev/null || true; } | awk -v dir="$1" '
 		/^p/ { pid = substr($0, 2) }
 		/^n/ { path = substr($0, 2); if (path == dir || index(path, dir "/") == 1) print pid }
 	' | sort -u
@@ -61,28 +68,26 @@ while IFS= read -r path; do
 		echo "keep: $label — ignore された .env がある: $(echo $envs | tr '\n' ' ')"
 		continue
 	fi
-	unpushed=$(git rev-list --count "$branch" --not --remotes)
-	if [ "$unpushed" != "0" ]; then
-		echo "keep: $label — push していないコミットが $unpushed 件ある"
-		continue
-	fi
+	ref="refs/heads/$branch" # ブランチ名がフォルダやタグと同じでも曖昧にならないように
 
 	reason=""
-	tip=$(git rev-parse "$branch")
-	# 同じ名前のブランチを切り直したときに、昔のマージ済みの PR を拾わないよう、PR の head がこのブランチの先頭と同じものだけを見る
-	merged_pr=$(gh pr list --head "$branch" --state merged --json number,headRefOid --jq ".[] | select(.headRefOid == \"$tip\") | .number" 2>/dev/null || true)
-	if git merge-base --is-ancestor "$branch" origin/main; then
-		# main に含まれている。PR が無ければ、切ってから進めていないか、直接 main に入ったもの (どちらも消してよい)
-		if [ -n "$merged_pr" ]; then
-			reason="main にマージ済み (#$merged_pr)"
-		else
-			reason="main に含まれている (使っていない、または直接 main に入った)"
-		fi
-	elif [ -n "$merged_pr" ]; then
-		reason="PR がマージ済み (#$merged_pr)"
+	if git merge-base --is-ancestor "$ref" origin/main; then
+		# main に含まれている (マージコミットでマージ済み、切ってから進めていない、直接 main に入った のどれでも消してよい)
+		reason="main に含まれている"
+	else
+		# squash などで main に同じコミットが無い。マージ時にリモートのブランチが消えるので、push 済みかでは判断できない。
+		# 同じ名前のブランチを切り直したときに昔のマージ済みの PR を拾わないよう、PR の head がこのブランチの先頭と同じものだけを見る
+		tip=$(git rev-parse "$ref")
+		merged_pr=$(gh pr list --head "$branch" --state merged --json number,headRefOid --jq ".[] | select(.headRefOid == \"$tip\") | .number" 2>/dev/null || true)
+		[ -n "$merged_pr" ] && reason="PR がマージ済み (#$merged_pr)"
 	fi
 	if [ -z "$reason" ]; then
-		echo "keep: $label — マージされていない"
+		unpushed=$(git rev-list --count "$ref" --not --remotes)
+		if [ "$unpushed" != "0" ]; then
+			echo "keep: $label — マージされていない (push していないコミットが $unpushed 件ある)"
+		else
+			echo "keep: $label — マージされていない"
+		fi
 		continue
 	fi
 
@@ -117,6 +122,11 @@ for dir in "$main"/.worktrees/*/*/ "$main"/.claude/worktrees/*/; do
 		continue
 	fi
 	found=true
+	# このスクリプトを呼んだセッション自身がこのフォルダの中にいるなら、止めない・消さない
+	if [ "$invoked_from" = "$dir" ] || [ "${invoked_from#"$dir"/}" != "$invoked_from" ]; then
+		echo "keep: $dir — 未登録だが、このスクリプトを呼んだセッションがこの中にいる"
+		continue
+	fi
 	# 手で置いた別のリポジトリかもしれないので消さない
 	# 名前にグロブの文字が入っていても、隠しフォルダでも、3 段下までの .git を拾う
 	if [ -n "$(find "$dir" -maxdepth 3 -name .git -print -quit 2>/dev/null)" ]; then
