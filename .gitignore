@@ -4,3 +4,8 @@ dist/
 .DS_Store
 .env
 .env.*
+.worktrees/
+# Claude Code が作る状態のファイル (worktree・計画・ロックなど)。共有する設定とスキルだけを追跡する
+.claude/*
+!.claude/settings.json
+!.claude/skills/
