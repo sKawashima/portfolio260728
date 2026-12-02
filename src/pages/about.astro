@@ -12,6 +12,7 @@ import {
   contacts,
   education,
   hobbies,
+  isExternal,
   links,
   nowMonth,
   roleLabels,
@@ -48,9 +49,6 @@ const toItem = (row: CareerRow) => {
 }
 
 // 新しい順(データの並びに依存しないよう開始月で並べる)
-// mailto: 以外は外部サイトなので、新しいタブで開いて外部リンクアイコンを付ける
-const contactItems = contacts.map((c) => ({ ...c, external: !c.href.startsWith('mailto:') }))
-
 const items = [...career].sort((a, b) => toMonth(b.start) - toMonth(a.start)).map(toItem)
 ---
 
@@ -90,9 +88,14 @@ const items = [...career].sort((a, b) => toMonth(b.start) - toMonth(a.start)).ma
       {
         links.map((l) => (
           <li>
-            <a class="text-link" href={l.href} target="_blank" rel="noopener noreferrer">
+            <a
+              class="text-link"
+              href={l.href}
+              target={isExternal(l.href) ? '_blank' : undefined}
+              rel={isExternal(l.href) ? 'noopener noreferrer' : undefined}
+            >
               {l.label}
-              <ExternalIcon />
+              {isExternal(l.href) && <ExternalIcon />}
             </a>
           </li>
         ))
@@ -135,7 +138,7 @@ const items = [...career].sort((a, b) => toMonth(b.start) - toMonth(a.start)).ma
 
   <section class="block inner">
     <h2>Skills</h2>
-    <dl class="skills">
+    <dl class="label-list">
       {
         skills.map((s) => (
           <div class="label-row">
@@ -190,20 +193,20 @@ const items = [...career].sort((a, b) => toMonth(b.start) - toMonth(a.start)).ma
 
   <section class="block inner">
     <h2>Contact</h2>
-    <dl class="contacts">
+    <dl class="label-list contacts">
       {
-        contactItems.map((c) => (
+        contacts.map((c) => (
           <div class="label-row">
             <dt>{c.label}</dt>
             <dd>
               <a
                 class="text-link contact-link"
                 href={c.href}
-                target={c.external ? '_blank' : undefined}
-                rel={c.external ? 'noopener noreferrer' : undefined}
+                target={isExternal(c.href) ? '_blank' : undefined}
+                rel={isExternal(c.href) ? 'noopener noreferrer' : undefined}
               >
                 {c.value}
-                {c.external && <ExternalIcon />}
+                {isExternal(c.href) && <ExternalIcon />}
               </a>
             </dd>
           </div>
@@ -448,7 +451,8 @@ const items = [...career].sort((a, b) => toMonth(b.start) - toMonth(a.start)).ma
   }
 
   /* ---------- skills ---------- */
-  .skills {
+  /* .label-row を縦に並べる dl。Skills と Contact で共通 */
+  .label-list {
     display: flex;
     flex-direction: column;
     gap: 16px;
@@ -522,8 +526,6 @@ const items = [...career].sort((a, b) => toMonth(b.start) - toMonth(a.start)).ma
 
   /* ---------- contact ---------- */
   .contacts {
-    display: flex;
-    flex-direction: column;
     gap: 12px;
   }
 
