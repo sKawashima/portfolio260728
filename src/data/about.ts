@@ -78,16 +78,17 @@ export const career: CareerRow[] = [
   },
 ]
 
-// X と Facebook は冒頭のリンク列と Contact の両方に出すので、URL はここで 1 回だけ書く
-const x = { label: 'X', href: 'https://x.com/_sKawashima' }
-const facebook = {
-  label: 'Facebook',
-  href: 'https://www.facebook.com/es.Kawashima',
-}
+// X と Facebook は冒頭のリンク列と Contact の両方に出すので、アカウント名と URL はここで 1 回だけ書く。
+// 表示名(label)は 2 か所で別々に決められるよう共有しない
+const xHandle = '_sKawashima'
+const xHref = `https://x.com/${xHandle}`
+const facebookHandle = 'es.Kawashima'
+const facebookHref = `https://www.facebook.com/${facebookHandle}`
+const mail = 'kawashima.shota.tech@gmail.com'
 
 export const links = [
-  x,
-  facebook,
+  { label: 'X', href: xHref },
+  { label: 'Facebook', href: facebookHref },
   { label: 'GitHub', href: 'https://github.com/sKawashima' },
   { label: 'note', href: 'https://note.com/_shiba' },
   { label: 'Qiita', href: 'https://qiita.com/sKawashima' },
@@ -95,13 +96,9 @@ export const links = [
 
 // 連絡先。mailto: 以外は外部サイトとして新しいタブで開く
 export const contacts = [
-  { ...x, value: '@_sKawashima' },
-  { ...facebook, value: 'es.Kawashima' },
-  {
-    label: 'Mail',
-    value: 'kawashima.shota.tech@gmail.com',
-    href: 'mailto:kawashima.shota.tech@gmail.com',
-  },
+  { label: 'X', value: `@${xHandle}`, href: xHref },
+  { label: 'Facebook', value: facebookHandle, href: facebookHref },
+  { label: 'Mail', value: mail, href: `mailto:${mail}` },
 ]
 
 export const skills = [

@@ -48,6 +48,9 @@ const toItem = (row: CareerRow) => {
 }
 
 // 新しい順(データの並びに依存しないよう開始月で並べる)
+// mailto: 以外は外部サイトなので、新しいタブで開いて外部リンクアイコンを付ける
+const contactItems = contacts.map((c) => ({ ...c, external: !c.href.startsWith('mailto:') }))
+
 const items = [...career].sort((a, b) => toMonth(b.start) - toMonth(a.start)).map(toItem)
 ---
 
@@ -189,20 +192,19 @@ const items = [...career].sort((a, b) => toMonth(b.start) - toMonth(a.start)).ma
     <h2>Contact</h2>
     <dl class="contacts">
       {
-        contacts.map((c) => (
+        contactItems.map((c) => (
           <div class="label-row">
             <dt>{c.label}</dt>
             <dd>
-              {!c.href.startsWith('mailto:') ? (
-                <a class="text-link contact-link" href={c.href} target="_blank" rel="noopener noreferrer">
-                  {c.value}
-                  <ExternalIcon />
-                </a>
-              ) : (
-                <a class="text-link contact-link" href={c.href}>
-                  {c.value}
-                </a>
-              )}
+              <a
+                class="text-link contact-link"
+                href={c.href}
+                target={c.external ? '_blank' : undefined}
+                rel={c.external ? 'noopener noreferrer' : undefined}
+              >
+                {c.value}
+                {c.external && <ExternalIcon />}
+              </a>
             </dd>
           </div>
         ))
@@ -294,7 +296,7 @@ const items = [...career].sort((a, b) => toMonth(b.start) - toMonth(a.start)).ma
     list-style: none;
   }
 
-  /* 外部リンクアイコン付きのテキストリンク(冒頭のリンク列・Facts・Contact で共通) */
+  /* テキストリンク(冒頭のリンク列・Facts・Contact で共通) */
   .text-link {
     display: inline-flex;
     align-items: center;
