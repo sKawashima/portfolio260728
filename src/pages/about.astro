@@ -32,11 +32,13 @@ const duration = (months: number) => {
 
 const toItem = (row: CareerRow) => {
   const months = endOf(row.end) - toMonth(row.start)
+  const startLabel = fmt(row.start)
+  const endLabel = row.end ? fmt(row.end) : null
   return {
     ...row,
-    start: fmt(row.start),
-    end: row.end ? fmt(row.end) : 'NOW',
-    range: `${fmt(row.start)}〜${row.end ? fmt(row.end) : '現在'}`,
+    startLabel,
+    endLabel: endLabel ?? 'NOW',
+    range: `${startLabel}〜${endLabel ?? '現在'}`,
     months,
     duration: duration(months),
   }
@@ -64,7 +66,7 @@ const items = [...career].sort((a, b) => toMonth(b.start) - toMonth(a.start)).ma
         その後はUIデザイナー、フロントエンドエンジニア、PdM・EMを経験し、現在はプロダクトエンジニア・エクスペリエンスデザイナーとして働いています。エンジニアリング・デザイン・プロダクトマネジメントのそれぞれで得た視点を掛け合わせて、プロダクトづくりに活かしていきたいと考えています。
       </p>
     </div>
-    <ul class="links">
+    <ul class="links" role="list">
       {
         links.map((l) => (
           <li>
@@ -80,14 +82,14 @@ const items = [...career].sort((a, b) => toMonth(b.start) - toMonth(a.start)).ma
 
   <section class="block inner">
     <h2>Career</h2>
-    <ol class="timeline">
+    <ol class="timeline" role="list">
       {
         items.map((item) => (
           <li class:list={['item', { sub: item.sub }]} style={`--len:${item.months}`}>
             <span class="sr-only">{item.range}</span>
             <div class="date" aria-hidden="true">
-              <span class="end">{item.end}</span>
-              <span>{item.start}</span>
+              <span class="end">{item.endLabel}</span>
+              <span>{item.startLabel}</span>
             </div>
             <div class={`rail kind-${item.kind}`} />
             <div class="body">
@@ -117,7 +119,7 @@ const items = [...career].sort((a, b) => toMonth(b.start) - toMonth(a.start)).ma
           <div class="skill-row">
             <dt>{s.tier}</dt>
             <dd>
-              <ul class="chips">
+              <ul class="chips" role="list">
                 {s.items.map((i) => (
                   <li>{i}</li>
                 ))}
@@ -131,7 +133,7 @@ const items = [...career].sort((a, b) => toMonth(b.start) - toMonth(a.start)).ma
 
   <section class="block inner">
     <h2>Hobbies</h2>
-    <ul class="chips">
+    <ul class="chips" role="list">
       {hobbies.map((h) => <li>{h}</li>)}
     </ul>
   </section>
@@ -145,7 +147,7 @@ const items = [...career].sort((a, b) => toMonth(b.start) - toMonth(a.start)).ma
       ].map((group) => (
         <div>
           <h2 class="small">{group.title}</h2>
-          <ul class="fact-list">
+          <ul class="fact-list" role="list">
             {group.list.map((e) => (
               <li>
                 <span class="fact-date">{e.date}</span>
