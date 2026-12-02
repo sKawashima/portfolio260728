@@ -1,28 +1,20 @@
 // About ページのデータ。年月は "YYYY-MM" 形式、end 省略時は現在まで。
+// end は最後に在籍した月。次の職歴の start と同じ月なら、その月は次の職歴に数える(転籍月の二重計上を防ぐ)。
 
-export type RoleKind =
-  | 'design'
-  | 'frontend'
-  | 'management'
-  | 'product'
-  | 'unknown'
-
-export interface Segment {
-  start: string
-  end?: string
-  kind: RoleKind
-  label?: string
-}
+export type RoleKind = 'design' | 'frontend' | 'management' | 'product'
 
 export interface CareerRow {
   org: string
   note?: string
   sub?: boolean
-  segments: Segment[]
+  start: string
+  end?: string
+  kind: RoleKind
+  role: string
   summary?: string
 }
 
-export const roleLabels: Record<Exclude<RoleKind, 'unknown'>, string> = {
+export const roleLabels: Record<RoleKind, string> = {
   design: 'Design',
   frontend: 'Frontend',
   management: 'Management',
@@ -32,75 +24,54 @@ export const roleLabels: Record<Exclude<RoleKind, 'unknown'>, string> = {
 export const career: CareerRow[] = [
   {
     org: '株式会社みんなのウェディング',
-    segments: [
-      {
-        start: '2019-04',
-        end: '2020-06',
-        kind: 'design',
-        label: 'UIデザイナー',
-      },
-    ],
+    start: '2019-04',
+    end: '2020-06',
+    kind: 'design',
+    role: 'UIデザイナー',
   },
   {
     org: '株式会社くふうカンパニー',
     note: '旧 株式会社Zaim / 出向',
     sub: true,
-    segments: [
-      {
-        start: '2019-08',
-        end: '2020-06',
-        kind: 'design',
-        label: 'UIデザイナー',
-      },
-    ],
+    start: '2019-08',
+    end: '2020-06',
+    kind: 'design',
+    role: 'UIデザイナー',
     summary: '家計簿データを可視化する「Zaim トレンド」の企画・デザイン・実装',
   },
   {
     org: '株式会社DaVinciStudio',
     note: 'グループ内転籍',
-    segments: [
-      { start: '2020-06', end: '2021-06', kind: 'unknown' },
-      {
-        start: '2021-06',
-        end: '2023-05',
-        kind: 'frontend',
-        label: 'フロントエンドエンジニア',
-      },
-    ],
+    start: '2020-06',
+    end: '2023-05',
+    kind: 'frontend',
+    role: 'フロントエンドエンジニア',
     summary: '振り返りと成長を促すタイムマネジメントツールの企画提案・開発など',
   },
   {
     org: '株式会社くふうカンパニー',
     note: '旧 株式会社くふうAIスタジオ / グループ内転籍',
-    segments: [
-      {
-        start: '2023-05',
-        end: '2024-09',
-        kind: 'frontend',
-        label: 'フロントエンドエンジニア',
-      },
-    ],
+    start: '2023-05',
+    end: '2024-09',
+    kind: 'frontend',
+    role: 'フロントエンドエンジニア',
     summary:
       'Zaim トレンドサイン、結婚式場向けアンケート分析ツールのUX設計・実装など',
   },
   {
     org: '株式会社ハウテレビジョン',
-    segments: [
-      {
-        start: '2024-10',
-        end: '2026-07',
-        kind: 'management',
-        label: 'PdM / PjM / EM',
-      },
-    ],
+    start: '2024-10',
+    end: '2026-07',
+    kind: 'management',
+    role: 'PdM / PjM / EM',
     summary:
       'Q&Aサービス mond のPdM・EM。決済を含む「有料回答」機能を提案からリリースまで推進',
   },
   {
     org: '株式会社Everforth',
-    segments: [
-      { start: '2026-08', kind: 'product', label: 'プロダクトエンジニア' },
-    ],
+    start: '2026-08',
+    kind: 'product',
+    role: 'プロダクトエンジニア',
     summary: 'プロダクトエンジニア・エクスペリエンスデザイナー',
   },
 ]
@@ -213,6 +184,8 @@ export const hobbies = [
   '個人開発',
   '料理',
   'コーヒードリップ',
+  '作曲',
+  '演奏',
 ]
 
 // "YYYY-MM" を月数に変換

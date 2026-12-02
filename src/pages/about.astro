@@ -16,10 +16,16 @@ import {
 } from '../data/about'
 import Layout from '../layouts/Layout.astro'
 
+// 静的ビルドなので「NOW」の在籍期間はビルド時点で決まる(deploy.yml の週次ビルドで更新される)
 const now = nowMonth()
 
-// 終了月はその月末まで含める
-const endOf = (end?: string) => (end ? toMonth(end) + 1 : now + 1)
+// 次の職歴が同じ月に始まっていれば、その月は次の職歴に数える(転籍月の二重計上を防ぐ)
+const handoverMonths = new Set(career.filter((r) => !r.sub).map((r) => toMonth(r.start)))
+const endOf = (end?: string) => {
+  if (!end) return now + 1
+  const m = toMonth(end)
+  return handoverMonths.has(m) ? m : m + 1
+}
 const fmt = (ym: string) => ym.replace('-', '.')
 
 const duration = (months: number) => {
@@ -29,20 +35,13 @@ const duration = (months: number) => {
 }
 
 const toItem = (row: CareerRow) => {
-  const first = row.segments[0]
-  const last = row.segments[row.segments.length - 1]
-  const months = endOf(last.end) - toMonth(first.start)
+  const months = endOf(row.end) - toMonth(row.start)
   return {
     ...row,
-    start: fmt(first.start),
-    end: last.end ? fmt(last.end) : 'NOW',
+    start: fmt(row.start),
+    end: row.end ? fmt(row.end) : 'NOW',
     months,
     duration: duration(months),
-    kind: last.kind,
-    role: row.segments
-      .map((s) => s.label)
-      .filter(Boolean)
-      .join(' → '),
   }
 }
 
@@ -73,7 +72,8 @@ const items = [...career].reverse().map(toItem)
         links.map((l) => (
           <li>
             <a href={l.href} target="_blank" rel="noopener noreferrer">
-              {l.label} ↗
+              {l.label} <span aria-hidden="true">↗</span>
+              <span class="sr-only">(外部サイトへ移動)</span>
             </a>
           </li>
         ))
@@ -98,7 +98,7 @@ const items = [...career].reverse().map(toItem)
                 {item.note && <span class="note">（{item.note}）</span>}
               </p>
               <p class="role">
-                {item.kind !== 'unknown' && <span class={`chip kind-${item.kind}`}>{roleLabels[item.kind]}</span>}
+                <span class={`chip kind-${item.kind}`}>{roleLabels[item.kind]}</span>
                 {item.role}
                 <span class="dot">·</span>
                 {item.duration}
@@ -154,7 +154,8 @@ const items = [...career].reverse().map(toItem)
                 <span>{e.label}</span>
                 {e.link && (
                   <a class="fact-link" href={e.link.href} target="_blank" rel="noopener noreferrer">
-                    {e.link.label} ↗
+                    {e.link.label} <span aria-hidden="true">↗</span>
+                    <span class="sr-only">(外部サイトへ移動)</span>
                   </a>
                 )}
               </li>
@@ -360,6 +361,23 @@ const items = [...career].reverse().map(toItem)
 
   .chip.kind-design {
     color: var(--color-chip-text);
+  }
+
+  /* 帯と同じ 60% だと 11px の文字が WCAG AA(4.5:1)に届かないため、チップだけ明るくする */
+  .chip.kind-frontend {
+    background: color-mix(in srgb, var(--color-accent) 75%, var(--color-bg));
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
   }
 
   .summary {
