@@ -1,6 +1,8 @@
 // About ページのデータ。年月は "YYYY-MM" 形式、end 省略時は現在まで。
 // 在籍期間は start と end の両方の月を含めて数える。並び順は自由(表示時に開始月で並べ替える)。
 
+import { blogYearMonth } from '../lib/blog'
+
 export type RoleKind = 'design' | 'frontend' | 'management' | 'product'
 
 export interface CareerRow {
@@ -196,10 +198,6 @@ export const toMonth = (ym: string): number => {
 
 // ビルドは UTC の CI で走るので、日本時間の年月で「現在」を決める
 export const nowMonth = (): number => {
-  const ym = new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'Asia/Tokyo',
-    year: 'numeric',
-    month: '2-digit',
-  }).format(new Date())
-  return toMonth(ym)
+  const { year, month } = blogYearMonth(new Date())
+  return toMonth(`${year}-${month}`)
 }

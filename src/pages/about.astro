@@ -100,7 +100,9 @@ const items = [...career].sort((a, b) => toMonth(b.start) - toMonth(a.start)).ma
               <p class="role">
                 <span class={`chip kind-${item.kind}`}>{roleLabels[item.kind]}</span>
                 {item.role}
-                <span class="dot">·</span>
+                <span class="dot" aria-hidden="true">
+                  ·
+                </span>
                 {item.duration}
               </p>
               {item.summary && <p class="summary">{item.summary}</p>}
