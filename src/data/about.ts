@@ -94,9 +94,6 @@ export const links = [
   { label: 'Qiita', href: 'https://qiita.com/sKawashima' },
 ]
 
-// mailto: 以外は外部サイトとして扱う(新しいタブで開き、外部リンクアイコンを付ける)。links と contacts で共通
-export const isExternal = (href: string) => !href.startsWith('mailto:')
-
 // 連絡先
 export const contacts = [
   { label: 'X', value: `@${xHandle}`, href: xHref },

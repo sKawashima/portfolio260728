@@ -1,0 +1,38 @@
+---
+// テキストリンク。http(s) の URL は外部サイトとして新しいタブで開き、外部リンクアイコンを付ける。
+// それ以外(サイト内のパス・#・mailto: など)は同じタブで開く。文字サイズは親か class で決める
+import ExternalIcon from './ExternalIcon.astro'
+
+interface Props {
+  href: string
+  class?: string
+}
+
+const { href, class: className, ...rest } = Astro.props
+const external = /^https?:\/\//.test(href)
+---
+
+<a
+  class:list={['text-link', className]}
+  href={href}
+  target={external ? '_blank' : undefined}
+  rel={external ? 'noopener noreferrer' : undefined}
+  {...rest}
+>
+  <slot />
+  {external && <ExternalIcon />}
+</a>
+
+<style>
+  .text-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .text-link:hover {
+    text-decoration: underline;
+  }
+</style>

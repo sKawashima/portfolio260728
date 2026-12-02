@@ -19,9 +19,11 @@
 - レビューの指摘で次を直した
   - プロフィール画像は横の h1 と同じ名前を読み上げるだけなので装飾扱い(`alt=""`)にした
   - X・Facebook のアカウント名と URL を 1 か所にまとめ、`links` と `contacts` の両方から使う(表示名 label は 2 か所で別々に決められるよう共有しない)
-  - 新しいタブで開くかはデータに持たず、`src/data/about.ts` の `isExternal(href)`(`mailto:` 以外なら外部)で決める。冒頭のリンク列と Contact の両方で使い、1 つの `<a>` で target・rel・アイコンだけ切り替える
-  - リンクのスタイルを `.text-link`、見出し+中身の行を `.label-row`、その行を並べる `dl` を `.label-list` に共通化した
+  - テキストリンクを `src/components/TextLink.astro` にまとめた。`http(s)://` の URL だけ外部サイトとして新しいタブで開き外部リンクアイコンを付け、それ以外(サイト内のパス・`mailto:` など)は同じタブで開く。冒頭のリンク列・Education/Awards/Others・Contact の 3 か所で使う
+  - 見出し+中身の行を `.label-row`、その行を並べる `dl` を `.label-list` に共通化した
+  - プロフィール画像の大きさ(生成する画像と CSS の幅)を `avatarSize` 1 か所で決める
   - `docs/works/025_about_page.md` の次のステップに残っていた #55 の記述を、対応済みに直した
 - 直さなかった指摘
   - メールアドレスの難読化: 公開はユーザーが決めたことで、今回は入れない
   - X・Facebook が冒頭と Contact の 2 か所に出る: ユーザーの指示どおり両方に置く
+  - Contact に note を入れない: #55 には note もあるが、Contact はユーザーの指示どおり X・Facebook・メールにした。note は冒頭のリンク列にある

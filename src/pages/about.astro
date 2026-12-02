@@ -1,9 +1,9 @@
 ---
 import { Image } from 'astro:assets'
 import profileImage from '../assets/profile.jpg'
-import ExternalIcon from '../components/ExternalIcon.astro'
 import Footer from '../components/Footer.astro'
 import SiteHeader from '../components/SiteHeader.astro'
+import TextLink from '../components/TextLink.astro'
 import {
   awards,
   type CareerRow,
@@ -12,7 +12,6 @@ import {
   contacts,
   education,
   hobbies,
-  isExternal,
   links,
   nowMonth,
   roleLabels,
@@ -20,6 +19,9 @@ import {
   toMonth,
 } from '../data/about'
 import Layout from '../layouts/Layout.astro'
+
+// プロフィール画像の表示サイズ(PC)。生成する画像(1x/2x)の大きさと CSS の幅を同じ値にするため 1 か所で決める
+const avatarSize = 88
 
 // 静的ビルドなので「NOW」の在籍期間はビルド時点で決まる(deploy.yml の週次ビルドで更新される)
 const now = nowMonth()
@@ -61,8 +63,9 @@ const items = [...career].sort((a, b) => toMonth(b.start) - toMonth(a.start)).ma
         class="avatar"
         src={profileImage}
         alt=""
-        width={88}
-        height={88}
+        width={avatarSize}
+        height={avatarSize}
+        style={`--avatar-size: ${avatarSize}px`}
         densities={[1, 2]}
         format="webp"
         loading="eager"
@@ -88,15 +91,7 @@ const items = [...career].sort((a, b) => toMonth(b.start) - toMonth(a.start)).ma
       {
         links.map((l) => (
           <li>
-            <a
-              class="text-link"
-              href={l.href}
-              target={isExternal(l.href) ? '_blank' : undefined}
-              rel={isExternal(l.href) ? 'noopener noreferrer' : undefined}
-            >
-              {l.label}
-              {isExternal(l.href) && <ExternalIcon />}
-            </a>
+            <TextLink href={l.href}>{l.label}</TextLink>
           </li>
         ))
       }
@@ -178,10 +173,9 @@ const items = [...career].sort((a, b) => toMonth(b.start) - toMonth(a.start)).ma
                 <span class="fact-date">{e.date}</span>
                 <span class="fact-label">{e.label}</span>
                 {e.link && (
-                  <a class="text-link fact-link" href={e.link.href} target="_blank" rel="noopener noreferrer">
+                  <TextLink class="fact-link" href={e.link.href}>
                     {e.link.label}
-                    <ExternalIcon />
-                  </a>
+                  </TextLink>
                 )}
               </li>
             ))}
@@ -199,15 +193,9 @@ const items = [...career].sort((a, b) => toMonth(b.start) - toMonth(a.start)).ma
           <div class="label-row">
             <dt>{c.label}</dt>
             <dd>
-              <a
-                class="text-link contact-link"
-                href={c.href}
-                target={isExternal(c.href) ? '_blank' : undefined}
-                rel={isExternal(c.href) ? 'noopener noreferrer' : undefined}
-              >
+              <TextLink class="contact-link" href={c.href}>
                 {c.value}
-                {isExternal(c.href) && <ExternalIcon />}
-              </a>
+              </TextLink>
             </dd>
           </div>
         ))
@@ -241,8 +229,8 @@ const items = [...career].sort((a, b) => toMonth(b.start) - toMonth(a.start)).ma
 
   .avatar {
     flex: 0 0 auto;
-    width: 88px;
-    height: 88px;
+    width: var(--avatar-size);
+    height: var(--avatar-size);
     border: 2px solid var(--color-accent);
     border-radius: 50%;
     object-fit: cover;
@@ -296,21 +284,8 @@ const items = [...career].sort((a, b) => toMonth(b.start) - toMonth(a.start)).ma
     flex-wrap: wrap;
     gap: 8px 20px;
     margin-top: 24px;
-    list-style: none;
-  }
-
-  /* テキストリンク(冒頭のリンク列・Facts・Contact で共通) */
-  .text-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 3px;
     font-size: 14px;
-    font-weight: 600;
-    text-decoration: none;
-  }
-
-  .text-link:hover {
-    text-decoration: underline;
+    list-style: none;
   }
 
   /* ---------- section common ---------- */
