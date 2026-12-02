@@ -194,7 +194,12 @@ export const toMonth = (ym: string): number => {
   return y * 12 + (m - 1)
 }
 
+// ビルドは UTC の CI で走るので、日本時間の年月で「現在」を決める
 export const nowMonth = (): number => {
-  const d = new Date()
-  return d.getFullYear() * 12 + d.getMonth()
+  const ym = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Tokyo',
+    year: 'numeric',
+    month: '2-digit',
+  }).format(new Date())
+  return toMonth(ym)
 }

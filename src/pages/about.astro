@@ -274,21 +274,23 @@ const items = [...career].sort((a, b) => toMonth(b.start) - toMonth(a.start)).ma
     margin: 0 6px;
   }
 
-  /* ---------- role colors (トークンのみで濃淡をつける) ---------- */
-  .kind-design {
+  /* ---------- role colors (トークンのみで濃淡をつける。帯とチップで別々に指定する) ---------- */
+  .rail.kind-design {
     background: var(--color-chip-bg);
     border: 1.5px solid var(--color-accent);
   }
 
-  .kind-frontend {
+  .rail.kind-frontend {
     background: color-mix(in srgb, var(--color-accent) 60%, var(--color-bg));
   }
 
-  .kind-management {
+  .rail.kind-management,
+  .chip.kind-management {
     background: var(--color-accent-strong);
   }
 
-  .kind-product {
+  .rail.kind-product,
+  .chip.kind-product {
     background: var(--color-accent);
   }
 
@@ -363,6 +365,7 @@ const items = [...career].sort((a, b) => toMonth(b.start) - toMonth(a.start)).ma
   }
 
   .chip.kind-design {
+    background: var(--color-chip-bg);
     border-color: var(--color-accent);
     color: var(--color-chip-text);
   }
@@ -370,18 +373,6 @@ const items = [...career].sort((a, b) => toMonth(b.start) - toMonth(a.start)).ma
   /* 帯と同じ 60% だと 11px の文字が WCAG AA(4.5:1)に届かないため、チップだけ明るくする */
   .chip.kind-frontend {
     background: color-mix(in srgb, var(--color-accent) 75%, var(--color-bg));
-  }
-
-  .sr-only {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    margin: -1px;
-    padding: 0;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-    white-space: nowrap;
-    border: 0;
   }
 
   .summary {
