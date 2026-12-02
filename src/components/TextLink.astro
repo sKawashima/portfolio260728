@@ -1,23 +1,24 @@
 ---
-// テキストリンク。http(s) の URL は外部サイトとして新しいタブで開き、外部リンクアイコンを付ける。
+// テキストリンク。外部サイトの URL(http(s):// と //)は新しいタブで開き、外部リンクアイコンを付ける。
 // それ以外(サイト内のパス・#・mailto: など)は同じタブで開く。文字サイズは親か class で決める
+import type { HTMLAttributes } from 'astro/types'
 import ExternalIcon from './ExternalIcon.astro'
 
-interface Props {
-  href: string
-  class?: string
-}
+// target と rel は href から決めるので、呼び出し側からは渡させない
+type Props = Omit<HTMLAttributes<'a'>, 'target' | 'rel'> & { href: string }
 
+// rest には呼び出し側の属性に加えて、親の scoped style が使う data-astro-cid-* も入る。
+// 消すと親の .fact-link などのスタイルが効かなくなるので、必ず <a> に渡す
 const { href, class: className, ...rest } = Astro.props
-const external = /^https?:\/\//.test(href)
+const external = /^(https?:)?\/\//i.test(href)
 ---
 
 <a
+  {...rest}
   class:list={['text-link', className]}
   href={href}
   target={external ? '_blank' : undefined}
   rel={external ? 'noopener noreferrer' : undefined}
-  {...rest}
 >
   <slot />
   {external && <ExternalIcon />}

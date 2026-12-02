@@ -20,8 +20,8 @@ import {
 } from '../data/about'
 import Layout from '../layouts/Layout.astro'
 
-// プロフィール画像の表示サイズ(PC)。生成する画像(1x/2x)の大きさと CSS の幅を同じ値にするため 1 か所で決める
-const avatarSize = 88
+// プロフィール画像の表示サイズ(PC と 640px 以下)。生成する画像の幅・sizes・CSS の幅をここから作る
+const avatarSize = { pc: 88, sp: 64 }
 
 // 静的ビルドなので「NOW」の在籍期間はビルド時点で決まる(deploy.yml の週次ビルドで更新される)
 const now = nowMonth()
@@ -63,10 +63,11 @@ const items = [...career].sort((a, b) => toMonth(b.start) - toMonth(a.start)).ma
         class="avatar"
         src={profileImage}
         alt=""
-        width={avatarSize}
-        height={avatarSize}
-        style={`--avatar-size: ${avatarSize}px`}
-        densities={[1, 2]}
+        width={avatarSize.pc}
+        height={avatarSize.pc}
+        widths={[avatarSize.sp, avatarSize.pc, avatarSize.sp * 2, avatarSize.pc * 2]}
+        sizes={`(max-width: 640px) ${avatarSize.sp}px, ${avatarSize.pc}px`}
+        style={`--avatar-size: ${avatarSize.pc}px; --avatar-size-sp: ${avatarSize.sp}px`}
         format="webp"
         loading="eager"
       />
@@ -317,6 +318,21 @@ const items = [...career].sort((a, b) => toMonth(b.start) - toMonth(a.start)).ma
     margin: 0 6px;
   }
 
+  /* .label-row を縦に並べる dl。Skills と Contact で共通 */
+  .label-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  /* 左に見出し(dt)、右に中身(dd)を並べる行。Skills と Contact で共通 */
+  .label-row {
+    display: grid;
+    grid-template-columns: 96px 1fr;
+    align-items: baseline;
+    gap: 16px;
+  }
+
   /* ---------- role colors (トークンのみで濃淡をつける。帯とチップで別々に指定する) ---------- */
   .rail.kind-design {
     background: var(--color-chip-bg);
@@ -426,21 +442,6 @@ const items = [...career].sort((a, b) => toMonth(b.start) - toMonth(a.start)).ma
   }
 
   /* ---------- skills ---------- */
-  /* .label-row を縦に並べる dl。Skills と Contact で共通 */
-  .label-list {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-  }
-
-  /* 左に見出し(dt)、右に中身(dd)を並べる行。Skills と Contact で共通 */
-  .label-row {
-    display: grid;
-    grid-template-columns: 96px 1fr;
-    align-items: baseline;
-    gap: 16px;
-  }
-
   dt {
     color: var(--color-text-sub);
     font-size: 13px;
@@ -522,8 +523,8 @@ const items = [...career].sort((a, b) => toMonth(b.start) - toMonth(a.start)).ma
     }
 
     .avatar {
-      width: 64px;
-      height: 64px;
+      width: var(--avatar-size-sp);
+      height: var(--avatar-size-sp);
     }
 
     .item {
