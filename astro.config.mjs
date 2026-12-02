@@ -1,3 +1,4 @@
+import { unified } from '@astrojs/markdown-remark'
 import sitemap from '@astrojs/sitemap'
 import { defineConfig } from 'astro/config'
 import remarkCodeTitle from './src/lib/remark-code-title.mjs'
@@ -19,7 +20,7 @@ export default defineConfig({
     },
   },
   markdown: {
-    remarkPlugins: [remarkCodeTitle, remarkLinkCard],
+    processor: unified({ remarkPlugins: [remarkCodeTitle, remarkLinkCard] }),
     shikiConfig: {
       // サイトはダークモードのみのため単一テーマで色をインラインに焼き込む
       theme: 'github-dark',
