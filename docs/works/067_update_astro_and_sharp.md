@@ -8,6 +8,7 @@ Dependabot の PR #60 (astro 7.2.8 / sharp 0.35.4) が古くなっていたた�
   - `astro`: `^7.1.4` → `^7.4.13`
   - `sharp`: `^0.35.3` → `^0.35.6`
   - `@astrojs/markdown-remark`: `^7.2.1` → `^7.3.10` (astro 7.4 の peer 依存が `^7.3.0` を要求するため)
+  - `engines.node` に `>=22.23.4` を書いた (astro 7.4.13 の必要な版。手元で必要な Node がわかるようにする)
 - `astro.config.mjs`
   - 非推奨になった `markdown.remarkPlugins` を、`@astrojs/markdown-remark` の `unified()` を使う `markdown.processor` に移した
 
