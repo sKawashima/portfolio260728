@@ -78,33 +78,29 @@ export const career: CareerRow[] = [
   },
 ]
 
+// X と Facebook は冒頭のリンク列と Contact の両方に出すので、URL はここで 1 回だけ書く
+const x = { label: 'X', href: 'https://x.com/_sKawashima' }
+const facebook = {
+  label: 'Facebook',
+  href: 'https://www.facebook.com/es.Kawashima',
+}
+
 export const links = [
-  { label: 'X', href: 'https://x.com/_sKawashima' },
-  { label: 'Facebook', href: 'https://www.facebook.com/es.Kawashima' },
+  x,
+  facebook,
   { label: 'GitHub', href: 'https://github.com/sKawashima' },
   { label: 'note', href: 'https://note.com/_shiba' },
   { label: 'Qiita', href: 'https://qiita.com/sKawashima' },
 ]
 
-// 連絡先。external が true のものは新しいタブで開く(mailto は開かない)
+// 連絡先。mailto: 以外は外部サイトとして新しいタブで開く
 export const contacts = [
-  {
-    label: 'X',
-    value: '@_sKawashima',
-    href: 'https://x.com/_sKawashima',
-    external: true,
-  },
-  {
-    label: 'Facebook',
-    value: 'es.Kawashima',
-    href: 'https://www.facebook.com/es.Kawashima',
-    external: true,
-  },
+  { ...x, value: '@_sKawashima' },
+  { ...facebook, value: 'es.Kawashima' },
   {
     label: 'Mail',
     value: 'kawashima.shota.tech@gmail.com',
     href: 'mailto:kawashima.shota.tech@gmail.com',
-    external: false,
   },
 ]
 
