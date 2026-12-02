@@ -79,10 +79,33 @@ export const career: CareerRow[] = [
 ]
 
 export const links = [
-  { label: 'GitHub', href: 'https://github.com/sKawashima' },
   { label: 'X', href: 'https://x.com/_sKawashima' },
+  { label: 'Facebook', href: 'https://www.facebook.com/es.Kawashima' },
+  { label: 'GitHub', href: 'https://github.com/sKawashima' },
   { label: 'note', href: 'https://note.com/_shiba' },
   { label: 'Qiita', href: 'https://qiita.com/sKawashima' },
+]
+
+// 連絡先。external が true のものは新しいタブで開く(mailto は開かない)
+export const contacts = [
+  {
+    label: 'X',
+    value: '@_sKawashima',
+    href: 'https://x.com/_sKawashima',
+    external: true,
+  },
+  {
+    label: 'Facebook',
+    value: 'es.Kawashima',
+    href: 'https://www.facebook.com/es.Kawashima',
+    external: true,
+  },
+  {
+    label: 'Mail',
+    value: 'kawashima.shota.tech@gmail.com',
+    href: 'mailto:kawashima.shota.tech@gmail.com',
+    external: false,
+  },
 ]
 
 export const skills = [
