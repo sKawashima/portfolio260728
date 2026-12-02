@@ -18,6 +18,9 @@ markdown: {
 }
 ```
 
+- `.github/workflows/ci.yml` / `deploy.yml`
+  - `actions/setup-node` に `check-latest: true` を足した。astro 7.4.13 は起動時に Node `>=22.23.4` を確かめて止まる (7.1 までは 22.12 以上で動いた) ため、ランナーにキャッシュされた古い 22.x を使わないようにする
+
 ## 判断
 
 - 作業時点の最新は astro 7.4.14 だったが、公開から 1 日経っておらず、pnpm 11 の `minimumReleaseAge` に引っかかった。`pnpm add` は対象外リスト (`minimumReleaseAgeExclude`) を `pnpm-workspace.yaml` に自動で足して通そうとしたが、サプライチェーン対策を弱めることになるので取り消し、チェックを通る 7.4.13 にした。
