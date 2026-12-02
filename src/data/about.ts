@@ -1,5 +1,5 @@
 // About ページのデータ。年月は "YYYY-MM" 形式、end 省略時は現在まで。
-// end は最後に在籍した月。次の職歴の start と同じ月なら、その月は次の職歴に数える(転籍月の二重計上を防ぐ)。
+// 在籍期間は start と end の両方の月を含めて数える。並び順は自由(表示時に開始月で並べ替える)。
 
 export type RoleKind = 'design' | 'frontend' | 'management' | 'product'
 

@@ -1,4 +1,5 @@
 ---
+import ExternalIcon from '../components/ExternalIcon.astro'
 import Footer from '../components/Footer.astro'
 import SiteHeader from '../components/SiteHeader.astro'
 import {
@@ -19,13 +20,8 @@ import Layout from '../layouts/Layout.astro'
 // 静的ビルドなので「NOW」の在籍期間はビルド時点で決まる(deploy.yml の週次ビルドで更新される)
 const now = nowMonth()
 
-// 次の職歴が同じ月に始まっていれば、その月は次の職歴に数える(転籍月の二重計上を防ぐ)
-const handoverMonths = new Set(career.filter((r) => !r.sub).map((r) => toMonth(r.start)))
-const endOf = (end?: string) => {
-  if (!end) return now + 1
-  const m = toMonth(end)
-  return handoverMonths.has(m) ? m : m + 1
-}
+// 表示する年月どおり、開始月と終了月の両方を含めて数える
+const endOf = (end?: string) => (end ? toMonth(end) + 1 : now + 1)
 const fmt = (ym: string) => ym.replace('-', '.')
 
 const duration = (months: number) => {
@@ -40,13 +36,14 @@ const toItem = (row: CareerRow) => {
     ...row,
     start: fmt(row.start),
     end: row.end ? fmt(row.end) : 'NOW',
+    range: `${fmt(row.start)}〜${row.end ? fmt(row.end) : '現在'}`,
     months,
     duration: duration(months),
   }
 }
 
-// 新しい順
-const items = [...career].reverse().map(toItem)
+// 新しい順(データの並びに依存しないよう開始月で並べる)
+const items = [...career].sort((a, b) => toMonth(b.start) - toMonth(a.start)).map(toItem)
 ---
 
 <Layout title="About | sKawashima Portfolio" description="sKawashima(川島 奨大)のプロフィール・経歴。">
@@ -54,7 +51,7 @@ const items = [...career].reverse().map(toItem)
 
   <section class="intro inner">
     <p class="eyebrow">About</p>
-    <h1>川島 奨大<span class="en">Shota Kawashima</span></h1>
+    <h1>川島 奨大 <span class="en" lang="en">Shota Kawashima</span></h1>
     <div class="bar"></div>
     <div class="lede">
       <p>
@@ -72,8 +69,8 @@ const items = [...career].reverse().map(toItem)
         links.map((l) => (
           <li>
             <a href={l.href} target="_blank" rel="noopener noreferrer">
-              {l.label} <span aria-hidden="true">↗</span>
-              <span class="sr-only">(外部サイトへ移動)</span>
+              {l.label}
+              <ExternalIcon />
             </a>
           </li>
         ))
@@ -87,7 +84,8 @@ const items = [...career].reverse().map(toItem)
       {
         items.map((item) => (
           <li class:list={['item', { sub: item.sub }]} style={`--len:${item.months}`}>
-            <div class="date">
+            <span class="sr-only">{item.range}</span>
+            <div class="date" aria-hidden="true">
               <span class="end">{item.end}</span>
               <span>{item.start}</span>
             </div>
@@ -151,11 +149,11 @@ const items = [...career].reverse().map(toItem)
             {group.list.map((e) => (
               <li>
                 <span class="fact-date">{e.date}</span>
-                <span>{e.label}</span>
+                <span class="fact-label">{e.label}</span>
                 {e.link && (
                   <a class="fact-link" href={e.link.href} target="_blank" rel="noopener noreferrer">
-                    {e.link.label} <span aria-hidden="true">↗</span>
-                    <span class="sr-only">(外部サイトへ移動)</span>
+                    {e.link.label}
+                    <ExternalIcon />
                   </a>
                 )}
               </li>
@@ -235,6 +233,9 @@ const items = [...career].reverse().map(toItem)
   }
 
   .links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
     font-size: 14px;
     font-weight: 600;
     text-decoration: none;
@@ -352,6 +353,8 @@ const items = [...career].reverse().map(toItem)
   .chip {
     margin-right: 6px;
     padding: 0 8px;
+    /* Design だけ枠線があるので、全チップに同じ太さの枠を持たせて高さを揃える */
+    border: 1.5px solid transparent;
     border-radius: 999px;
     color: var(--color-bg);
     font-size: 11px;
@@ -360,6 +363,7 @@ const items = [...career].reverse().map(toItem)
   }
 
   .chip.kind-design {
+    border-color: var(--color-accent);
     color: var(--color-chip-text);
   }
 
@@ -449,11 +453,14 @@ const items = [...career].reverse().map(toItem)
     font-variant-numeric: tabular-nums;
   }
 
-  .fact-list span:not(.fact-date) {
+  .fact-label {
     font-size: 14px;
   }
 
   .fact-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
     align-self: flex-start;
     margin-top: 2px;
     font-size: 13px;
