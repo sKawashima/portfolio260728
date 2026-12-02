@@ -38,8 +38,9 @@ jobs:
       - name: Build
         run: pnpm build
 
-      # astro:assets の最適化元(原寸PNG/JPG)は _astro/ にコピーされるがHTMLから参照されないため、
-      # デプロイサイズ削減のため未参照の原本を除去する(参照があれば失敗して気づけるよう検査付き)
+      # astro 7.1 までは astro:assets の最適化元(原寸PNG/JPG)が HTML から参照されないまま _astro/ にコピーされていたため、
+      # デプロイサイズ削減のため未参照の原本を除去する(参照があれば失敗して気づけるよう検査付き)。
+      # astro 7.4 ではもう出力されないので、今は再び出るようになったときの備えとして残している
       - name: Remove unreferenced original images
         run: |
           for f in $(find dist/_astro -type f \( -name '*.png' -o -name '*.jpg' -o -name '*.jpeg' \)); do
