@@ -18,7 +18,7 @@ Dependabot のセキュリティアラートが 3 件残っていた。どれも
 ## 判断
 
 - `pnpm.overrides` で間接依存だけ上げる方法もあるが、上流の新しい版がすでに直した範囲を要求しているので、直接依存を上げるほうが素直で後に残るものも無い。
-- 2 つとも 2026-12-01 公開で、pnpm の `minimumReleaseAge` を満たしている。
+- 2 つとも 2026-12-01 公開で、pnpm の `minimumReleaseAge` を満たしている。この repo では設定しておらず、pnpm の既定値 (1440 分 = 1 日。[pnpm の設定のドキュメント](https://pnpm.io/settings/dependency-resolution)) が効いている。
 - `@astrojs/sitemap` 3.7.7 は中の `sitemap` パッケージを 9 系から 10 系に上げているので、出力を比べて確かめた。
 
 ## 確認
