@@ -186,7 +186,8 @@ export const awards: FactItem[] = [
 export const certifications: FactItem[] = [
   {
     date: '2026.10',
-    label: 'ルービックキューブ 最小手数競技 30手（WCA公式記録 / 国内上位32%）',
+    label:
+      'ルービックキューブ 最小手数競技 30手（WCA公式記録 / 当時 国内上位32%）',
     link: {
       label: '詳細',
       href: 'https://www.worldcubeassociation.org/persons/2025KAWA14',
